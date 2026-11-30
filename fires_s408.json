@@ -1,0 +1,49 @@
+{
+  "out": "results/compare_s408",
+  "crs_if_geographic": "EPSG:32633",
+  "resolution_m": null,
+  "aoi_buffer_m": 500,
+  "edges_m": [0, 10],
+  "shift_m": 40,
+  "fires": {
+    "monterosso": {
+      "grid": "ours",
+      "background": {"path": "PATH/TO/IMH03_post_20260824.tif", "rgb": [3, 2, 1]},
+      "maps": {
+        "ours": {"path": "PATH/TO/our_prediction_monterosso.tif", "values": [1]},
+        "s408": {"path": "PATH/TO/S4-08-03_monterosso"}
+      },
+      "refs": {
+        "esa": {"path": "PATH/TO/esa_reference_monterosso"},
+        "effis": {"path": "PATH/TO/effis_perimeters.gpkg", "filter": {"id": "636254"}},
+        "s408": {"path": "PATH/TO/S4-08-03_monterosso"}
+      }
+    },
+    "acri": {
+      "grid": "ours",
+      "background": {"path": "PATH/TO/IMH03_post_20260813.tif", "rgb": [3, 2, 1]},
+      "maps": {
+        "ours": {"path": "PATH/TO/our_prediction_acri.tif", "values": [1]},
+        "s408": {"path": "PATH/TO/S4-08-03_acri"}
+      },
+      "refs": {
+        "esa": {"path": "PATH/TO/esa_reference_acri"},
+        "effis": {"path": "PATH/TO/effis_perimeters.gpkg", "filter": {"id": "562306"}},
+        "s408": {"path": "PATH/TO/S4-08-03_acri"}
+      }
+    },
+    "ricadi": {
+      "grid": "ours",
+      "background": {"path": "PATH/TO/IMH08_post_20260815.tif", "rgb": [3, 2, 1]},
+      "maps": {
+        "ours": {"path": "PATH/TO/our_prediction_ricadi.tif", "values": [1]},
+        "s408": {"path": "PATH/TO/S4-08-03_ricadi"}
+      },
+      "refs": {
+        "esa": {"path": "PATH/TO/esa_reference_ricadi"},
+        "effis": {"path": "PATH/TO/effis_perimeters.gpkg", "filter": {"id": "595860"}},
+        "s408": {"path": "PATH/TO/S4-08-03_ricadi"}
+      }
+    }
+  }
+}

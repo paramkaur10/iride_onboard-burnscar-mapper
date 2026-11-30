@@ -56,3 +56,11 @@ release_inventory.*
 release_staging/
 *.tmp_release
 hf_upload*.log
+
+# flatsat results: HEO imagery and Argotec's files, not public
+results/flatsat_*/
+results/argos_record/
+notebooks/14_flatsat_results.ipynb
+results/serco_compare/
+results/deck_figures*
+results/paper_prep/

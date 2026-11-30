@@ -1,0 +1,733 @@
+23:21:14 stages ['preflight', 'seeds', 'noise', 'augment', 'l1b', 'summary']; results in results/paper_prep2
+23:21:14 ======== preflight
+/root/projects/iride_onboard-burnscar-mapper/paper_prep2.py:262: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  x1 = self.D.batch_input(torch.from_numpy(r0), torch.from_numpy(m0), self.spec).float()
+23:21:17 PyNAS 1.1.3, NVIDIA A30-24C (cuda:1); flown: finalist 4 (E:eb0:4/L:conv:128:5:1:relu:max/D:dws:64:1), seeds [0, 1, 2]
+23:21:17 [Train] {'steps': '10000', 'batch': '16', 'lr': '0.002', 'encoder_lr_scale': '1.0', 'weight_decay': '0.01', 'warmup': '100', 'lr_floor': '0.02', 'grad_clip': '1.0', 'precision': 'fp16', 'final_phase': '0.8', 'fold': 'true', 'ema_decay': '0.999', 'kd_weight': '0.8', 'kd_temperature': '1.0', 'dice_weight': '0.0', 'seed': '0', 'eval_every': '0', 'log_every': '200', 'loader_workers': 'auto', 'time_limit_minutes': '0'}
+23:21:17 fine-tuning: {'batch': 16, 'lr': 0.0002, 'kd': 0.8, 'T': 1.0, 'dice': 0.0}; augmentation: {'zoom': 0.5, 'shift': 0.5, 'rebin': 0.3, 'gain': 0.8, 'noise': 0.8, 'shift_px': 2.0, 'gain_range': 0.1, 'noise_max': 3.0, 'gsd_max': 2.9}
+23:21:17 pool: {'windows': 24000, 'keys': ['mask', 'name', 'refl', 'teacher', 'windows'], 'refl_dtype': 'int16', 'refl_shape': [1, 7, 256, 256], 'teacher': 'burnscar.pool.dequantise_logp', 'teacher_mode': 'logp', 'class_freq': [0.6133, 0.0, 0.282, 0.0615, 0.0394, 0.0038], 'class_weights': [0.701, 10.0, 1.033, 2.213, 2.766, 8.912], 'gsd': {'min': 0.996, 'max': 10.001, 'share_2p5_to_2p9': 0.0875, 'share_at_2p5': 0.000875}, 'sources': {'phisat2_sim': 12048, 'heo': 11952}, 'median_reflectance': [0.1165, 0.1146, 0.1263, 0.1473, 0.1942, 0.2223, 0.2098]}
+/root/projects/iride_onboard-burnscar-mapper/paper_prep2.py:633: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+23:21:34   preflight: step 1/3, loss 8.7118 ce 8.6713 kd 0.0506, 6351 ms/step, 0 min to go
+23:21:36 preflight OK: the training stage can run
+23:21:36 ======== preflight done in 0.5 min
+23:21:36 ======== seeds
+23:21:36 read models/pynas/final_r2/finalists/test_scores.csv
+23:21:36 read models/pynas/final_r2/test_scores.csv
+| network | seeds | parameters (M) | IR (MB) | within 5 MB | latency (ms/tile) | HEO fresh IoU | HEO fresh IoU, scene mean | HEO burn IoU | HEO fresh IoU, worst resolution | PhiSat-2 (sim.) fresh IoU | Sentinel-2 fresh IoU |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| PyNAS F4 (flown) | 3 | 0.835 | 1.85 | yes | 46.5 | 0.548 ± 0.007 (0.541-0.555) | 0.584 ± 0.017 (0.569-0.602) | 0.432 ± 0.035 (0.399-0.469) | 0.515 ± 0.012 (0.505-0.528) | 0.882 ± 0.003 (0.879-0.885) | 0.680 ± 0.054 (0.620-0.722) |
+| PyNAS F2 (rule pick of round 2) | 3 | 0.185 | 0.54 | yes | 38.7 | 0.493 ± 0.024 (0.465-0.508) | 0.537 ± 0.043 (0.487-0.564) | 0.415 ± 0.038 (0.388-0.459) | 0.475 ± 0.020 (0.453-0.493) | 0.875 ± 0.008 (0.869-0.883) | 0.849 ± 0.018 (0.829-0.863) |
+| U-Net EfficientNet-B0 (full) | 3 | 5.820 | 12.05 | no | 97.9 | 0.525 ± 0.019 (0.508-0.546) | 0.543 ± 0.041 (0.501-0.582) | 0.422 ± 0.039 (0.378-0.453) | 0.499 ± 0.023 (0.473-0.514) | 0.879 ± 0.002 (0.878-0.881) | 0.789 ± 0.039 (0.751-0.829) |
+| U-Net EfficientNet-B0, slim | 3 | 0.604 | 1.46 | yes | 73.0 | 0.520 ± 0.013 (0.510-0.535) | 0.533 ± 0.028 (0.513-0.565) | 0.413 ± 0.018 (0.395-0.431) | 0.501 ± 0.013 (0.493-0.516) | 0.878 ± 0.003 (0.874-0.880) | 0.740 ± 0.078 (0.650-0.794) |
+| U-Net MobileNetV2, slim | 3 | 0.696 | 1.60 | yes | 45.0 | 0.409 ± 0.040 (0.384-0.455) | 0.469 ± 0.017 (0.453-0.487) | 0.331 ± 0.065 (0.285-0.406) | 0.401 ± 0.035 (0.379-0.442) | 0.873 ± 0.002 (0.871-0.874) | 0.592 ± 0.028 (0.571-0.625) |
+| PyNAS F2, trained in FP32 | 3 | 0.185 | 0.54 | yes | 38.7 | 0.470 ± 0.020 (0.449-0.487) | 0.505 ± 0.018 (0.490-0.525) | 0.379 ± 0.034 (0.346-0.415) | 0.444 ± 0.016 (0.433-0.461) | 0.877 ± 0.004 (0.873-0.882) | 0.770 ± 0.110 (0.644-0.838) |
+| PyNAS F2, without distillation | 3 | 0.185 | 0.54 | yes | 38.7 | 0.520 ± 0.008 (0.511-0.527) | 0.553 ± 0.015 (0.535-0.564) | 0.374 ± 0.039 (0.351-0.420) | 0.471 ± 0.015 (0.459-0.488) | 0.874 ± 0.002 (0.873-0.876) | 0.737 ± 0.092 (0.634-0.812) |
+| PyNAS F1 | 3 | 1.148 | 2.48 | yes | 40.8 | 0.516 ± 0.016 (0.501-0.533) | 0.531 ± 0.023 (0.505-0.546) | 0.379 ± 0.038 (0.335-0.402) | 0.454 ± 0.040 (0.425-0.499) | 0.883 ± 0.003 (0.880-0.886) | 0.748 ± 0.040 (0.715-0.793) |
+| PyNAS F3 | 3 | 1.313 | 2.78 | yes | 83.5 | 0.513 ± 0.014 (0.501-0.529) | 0.534 ± 0.021 (0.511-0.551) | 0.348 ± 0.008 (0.340-0.357) | 0.447 ± 0.018 (0.431-0.466) | 0.876 ± 0.003 (0.874-0.879) | 0.763 ± 0.056 (0.698-0.801) |
+| PyNAS F5 | 3 | 0.184 | 0.53 | yes | 55.4 | 0.504 ± 0.008 (0.495-0.511) | 0.529 ± 0.012 (0.521-0.543) | 0.413 ± 0.043 (0.365-0.447) | 0.472 ± 0.023 (0.445-0.485) | 0.874 ± 0.008 (0.866-0.882) | 0.786 ± 0.069 (0.721-0.858) |
+| PyNAS F6 | 3 | 0.586 | 1.29 | yes | 79.6 | 0.496 ± 0.029 (0.466-0.524) | 0.513 ± 0.039 (0.470-0.547) | 0.360 ± 0.055 (0.310-0.419) | 0.421 ± 0.033 (0.387-0.452) | 0.875 ± 0.002 (0.872-0.877) | 0.741 ± 0.054 (0.682-0.789) |
+| PyNAS F7 | 3 | 0.548 | 1.27 | yes | 46.8 | 0.536 ± 0.027 (0.513-0.566) | 0.568 ± 0.048 (0.526-0.620) | 0.431 ± 0.026 (0.406-0.458) | 0.517 ± 0.011 (0.505-0.525) | 0.882 ± 0.003 (0.878-0.885) | 0.784 ± 0.028 (0.756-0.812) |
+| PyNAS F8 | 3 | 0.678 | 1.56 | yes | 65.0 | 0.554 ± 0.003 (0.551-0.558) | 0.590 ± 0.008 (0.583-0.598) | 0.430 ± 0.009 (0.422-0.439) | 0.520 ± 0.008 (0.511-0.527) | 0.878 ± 0.004 (0.875-0.883) | 0.792 ± 0.067 (0.714-0.836) |
+| teacher (ResNet-50 U-Net), per seed | 2 |  |  |  |  | 0.472 ± 0.007 (0.467-0.477) | 0.511 ± 0.002 (0.510-0.513) | 0.420 ± 0.015 (0.409-0.431) | 0.439 ± 0.016 (0.428-0.450) | 0.875 ± 0.001 (0.875-0.876) | 0.543 ± 0.065 (0.497-0.589) |
+| teacher, mean of the seeds | 1 |  |  |  |  | 0.485 | 0.529 | 0.438 | 0.448 | 0.880 | 0.565 |
+
+mean ± standard deviation over the seeds (lowest-highest); test split, FP16 (teacher FP32). Sizes: finalists.json (finalists) and notebook 09 (hand-designed U-Nets). Limit: ArgOS App Developer Guide (ARG-IT-USM-E-AOS-250001, issue 2, 17/02/2026), section 7 'Performance test': model size limit 5 MB; app size limit 100 KB; RAM at most 512 MB; at most 2 CPU cores (85 %); output at most 100 MB; execution time depends on the application.
+23:21:38 per-scene fresh-burn IoU, test scenes (>= 500 labelled px), F4 against the others:
+                      other  scenes  flown_mean  other_mean  mean_difference  flown_better  other_better  wilcoxon_p
+                         F1      55       0.761       0.734            0.027            36            19       0.021
+             F2 (rule pick)      55       0.761       0.738            0.023            42            13       0.000
+                         F3      55       0.761       0.740            0.021            40            15       0.002
+                         F5      55       0.761       0.727            0.035            40            15       0.002
+                         F6      55       0.761       0.729            0.032            44            11       0.000
+                         F7      55       0.761       0.758            0.004            27            28       0.953
+                         F8      55       0.761       0.755            0.007            26            29       0.598
+U-Net EfficientNet-B0, slim      55       0.761       0.739            0.022            34            21       0.015
+    U-Net MobileNetV2, slim      55       0.761       0.718            0.043            45            10       0.000
+23:21:38 ======== seeds done in 0.0 min
+23:21:38 ======== noise
+model deliveries/00_burnt-area-seg_20261019_L1C-flatsat/models/burnscar_pynas_r2f4.xml
+normalisation models/pynas/argos_check/L1C-flatsat/burnscar/app/model_input.json: clip 1.2, mean [0.1239, 0.1238, 0.1312, 0.1541, 0.2077, 0.2363, 0.2308], std [0.0383, 0.0489, 0.0649, 0.0664, 0.0762, 0.0859, 0.089]
+23:21:39 6 acquisitions with L1B and L1C in data/new_test_serco: IMH03_20260813T122658, IMH03_20260824T122543, IMH04_20260716T122525, IMH04_20260727T122441, IMH06_20260718T122612, IMH08_20260815T122819
+23:21:39 ==== noise: IMH03_20260813T122658
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+23:22:28   L1B: valid 16,814,269 px; water/shadow 6,344 (NIR median 0.080); NDWI > 0.2 16; NIR < 0.08 3,589; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 0 px after erosion; sea blocks per band 0,0,0,0,0,0,0
+23:22:28     noise (reflectance): blue 0.00083, green 0.00159, red 0.00137, re1 0.00388, re2 0.00854, re3 0.01019, nir 0.00615  [no sea: 10th percentile of the image's blocks (upper bound)]
+23:22:38   L1C: valid 21,520,580 px; water/shadow 6,476 (NIR median 0.076); NDWI > 0.2 14; NIR < 0.08 7,063; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 0 px after erosion; sea blocks per band 0,0,0,0,0,0,0
+23:22:38     noise (reflectance): blue 0.00064, green 0.00126, red 0.00106, re1 0.00293, re2 0.00667, re3 0.00832, nir 0.00517  [no sea: 10th percentile of the image's blocks (upper bound)]
+23:22:38 ==== noise: IMH03_20260824T122543
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+23:23:16   L1B: valid 16,808,708 px; water/shadow 981 (NIR median 0.191); NDWI > 0.2 10; NIR < 0.08 0; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 0 px after erosion; sea blocks per band 0,0,0,0,0,0,0
+23:23:16     noise (reflectance): blue 0.00083, green 0.00157, red 0.00109, re1 0.00340, re2 0.00859, re3 0.01053, nir 0.00688  [no sea: 10th percentile of the image's blocks (upper bound)]
+23:23:26   L1C: valid 21,734,888 px; water/shadow 454 (NIR median 0.096); NDWI > 0.2 667; NIR < 0.08 766; sea mask (NDWI > 0.3 and NIR < 0.08 (without the network)) 0 px after erosion; sea blocks per band 0,0,0,0,0,0,0
+23:23:26     noise (reflectance): blue 0.00063, green 0.00122, red 0.00085, re1 0.00255, re2 0.00653, re3 0.00829, nir 0.00553  [no sea: 10th percentile of the image's blocks (upper bound)]
+23:23:26 ==== noise: IMH04_20260716T122525
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+23:24:05   L1B: valid 16,814,606 px; water/shadow 0 (NIR median nan); NDWI > 0.2 0; NIR < 0.08 0; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 0 px after erosion; sea blocks per band 0,0,0,0,0,0,0
+23:24:05     noise (reflectance): blue 0.00091, green 0.00175, red 0.00138, re1 0.00400, re2 0.00963, re3 0.01104, nir 0.00707  [no sea: 10th percentile of the image's blocks (upper bound)]
+23:24:15   L1C: valid 21,866,217 px; water/shadow 0 (NIR median nan); NDWI > 0.2 0; NIR < 0.08 0; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 0 px after erosion; sea blocks per band 0,0,0,0,0,0,0
+23:24:15     noise (reflectance): blue 0.00070, green 0.00137, red 0.00104, re1 0.00299, re2 0.00736, re3 0.00857, nir 0.00575  [no sea: 10th percentile of the image's blocks (upper bound)]
+23:24:15 ==== noise: IMH04_20260727T122441
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+23:24:52   L1B: valid 16,810,127 px; water/shadow 248 (NIR median 0.121); NDWI > 0.2 8; NIR < 0.08 0; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 0 px after erosion; sea blocks per band 0,0,0,0,0,0,0
+23:24:52     noise (reflectance): blue 0.00077, green 0.00128, red 0.00110, re1 0.00311, re2 0.00841, re3 0.01012, nir 0.00607  [no sea: 10th percentile of the image's blocks (upper bound)]
+23:25:02   L1C: valid 21,957,164 px; water/shadow 371 (NIR median 0.117); NDWI > 0.2 9; NIR < 0.08 0; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 0 px after erosion; sea blocks per band 0,0,0,0,0,0,0
+23:25:02     noise (reflectance): blue 0.00059, green 0.00100, red 0.00084, re1 0.00233, re2 0.00641, re3 0.00809, nir 0.00502  [no sea: 10th percentile of the image's blocks (upper bound)]
+23:25:02 ==== noise: IMH06_20260718T122612
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+23:25:37   L1B: valid 16,794,096 px; water/shadow 9,758,806 (NIR median 0.043); NDWI > 0.2 9,575,781; NIR < 0.08 9,718,347; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 9,474,976 px after erosion; sea blocks per band 1999,1999,1999,1999,1999,1999,1999
+23:25:37     noise (reflectance): blue 0.00058, green 0.00071, red 0.00089, re1 0.00145, re2 0.00180, re3 0.00177, nir 0.00075  [sea, median of the blocks]
+23:25:43   L1C: valid 21,999,373 px; water/shadow 12,735,910 (NIR median 0.042); NDWI > 0.2 12,503,291; NIR < 0.08 12,694,783; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 12,420,577 px after erosion; sea blocks per band 2712,2712,2712,2712,2712,2712,2712
+23:25:43     noise (reflectance): blue 0.00043, green 0.00052, red 0.00065, re1 0.00104, re2 0.00129, re3 0.00127, nir 0.00056  [sea, median of the blocks]
+23:25:43 ==== noise: IMH08_20260815T122819
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+23:26:18   L1B: valid 16,807,041 px; water/shadow 12,268,501 (NIR median 0.014); NDWI > 0.2 12,251,011; NIR < 0.08 12,263,773; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 12,063,913 px after erosion; sea blocks per band 2748,2748,2748,2748,2748,2748,2748
+23:26:18     noise (reflectance): blue 0.00078, green 0.00084, red 0.00101, re1 0.00172, re2 0.00208, re3 0.00211, nir 0.00084  [sea, median of the blocks]
+23:26:25   L1C: valid 21,726,748 px; water/shadow 15,836,274 (NIR median 0.013); NDWI > 0.2 15,811,795; NIR < 0.08 15,832,766; sea mask (network water/shadow, NDWI > 0.1, NIR < 0.12) 15,603,504 px after erosion; sea blocks per band 3579,3579,3579,3579,3579,3577,3579
+23:26:25     noise (reflectance): blue 0.00057, green 0.00063, red 0.00075, re1 0.00122, re2 0.00148, re3 0.00150, nir 0.00063  [sea, median of the blocks]
+23:26:25 noise over open sea, median of the acquisitions (reflectance):
+         sigma            signal                 snr           
+level      L1B      L1C      L1B      L1C        L1B        L1C
+band                                                           
+blue   0.00081  0.00061  0.09107  0.08679  116.07806  145.42662
+green  0.00142  0.00111  0.08033  0.07730   57.17517   71.45416
+red    0.00109  0.00084  0.06104  0.05855   54.35975   67.33250
+re1    0.00325  0.00244  0.09720  0.09413   28.65267   36.45649
+re2    0.00848  0.00647  0.20672  0.19831   24.14034   30.04097
+re3    0.01016  0.00819  0.24022  0.23279   23.50149   28.69691
+nir    0.00611  0.00509  0.23372  0.22535   36.05796   42.14863
+23:26:25 ======== noise done in 4.8 min
+23:26:25 ======== augment
+23:26:53 ==== fine-tuning control, seed 0: 8000 batches of 16
+/root/projects/iride_onboard-burnscar-mapper/paper_prep2.py:633: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+23:26:58   control s0: step 1/8000, loss 7.5973 ce 7.5794 kd 0.0224, 5239 ms/step, 698 min to go
+23:29:35   control s0: step 1000/8000, loss 1.1160 ce 0.7461 kd 0.4623, 162 ms/step, 19 min to go
+23:31:02   control s0: step 2000/8000, loss 1.4864 ce 1.1550 kd 0.4142, 125 ms/step, 12 min to go
+23:32:13   control s0: step 3000/8000, loss 1.0307 ce 0.5957 kd 0.5437, 107 ms/step, 9 min to go
+23:33:23   control s0: step 4000/8000, loss 1.1005 ce 0.7914 kd 0.3864, 98 ms/step, 7 min to go
+23:34:34   control s0: step 5000/8000, loss 0.8886 ce 0.5743 kd 0.3929, 92 ms/step, 5 min to go
+23:35:43   control s0: step 6000/8000, loss 0.8692 ce 0.6312 kd 0.2976, 88 ms/step, 3 min to go
+23:36:52   control s0: step 7000/8000, loss 0.9624 ce 0.6335 kd 0.4111, 86 ms/step, 1 min to go
+23:38:01   control s0: step 8000/8000, loss 1.0131 ce 0.6488 kd 0.4553, 84 ms/step, 0 min to go
+23:38:08 ==== fine-tuning control, seed 1: 8000 batches of 16
+/root/projects/iride_onboard-burnscar-mapper/paper_prep2.py:633: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+23:38:08   control s1: step 1/8000, loss 6.6343 ce 6.6087 kd 0.0320, 103 ms/step, 14 min to go223:39:16   control s1: step 1000/8000, loss 0.8668 ce 0.5346 kd 0.4152, 68 ms/step, 8 min to go223:40:24   control s1: step 2000/8000, loss 0.7535 ce 0.4521 kd 0.3767, 68 ms/step, 7 min to go223:41:32   control s1: step 3000/8000, loss 1.1980 ce 0.8074 kd 0.4883, 68 ms/step, 6 min to go223:42:40   control s1: step 4000/8000, loss 0.9942 ce 0.5705 kd 0.5296, 68 ms/step, 5 min to go223:43:49   control s1: step 5000/8000, loss 1.2149 ce 0.7039 kd 0.6388, 68 ms/step, 3 min to go223:44:57   control s1: step 6000/8000, loss 0.7640 ce 0.4846 kd 0.3493, 68 ms/step, 2 min to go223:46:07   control s1: step 7000/8000, loss 0.8026 ce 0.5817 kd 0.2761, 68 ms/step, 1 min to go223:47:16   control s1: step 8000/8000, loss 0.7117 ce 0.4215 kd 0.3628, 69 ms/step, 0 min to go223:47:24 ==== fine-tuning control, seed 2: 8000 batches of 16
+/root/projects/iride_onboard-burnscar-mapper/paper_prep2.py:633: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+23:47:24   control s2: step 1/8000, loss 6.7077 ce 6.6922 kd 0.0194, 89 ms/step, 12 min to go223:48:32   control s2: step 1000/8000, loss 0.8969 ce 0.5137 kd 0.4790, 69 ms/step, 8 min to go223:49:41   control s2: step 2000/8000, loss 0.8100 ce 0.4498 kd 0.4501, 69 ms/step, 7 min to go223:50:50   control s2: step 3000/8000, loss 0.6848 ce 0.5006 kd 0.2302, 69 ms/step, 6 min to go223:51:58   control s2: step 4000/8000, loss 1.1492 ce 0.7021 kd 0.5588, 69 ms/step, 5 min to go223:53:07   control s2: step 5000/8000, loss 0.8502 ce 0.4615 kd 0.4859, 69 ms/step, 3 min to go223:54:15   control s2: step 6000/8000, loss 0.9083 ce 0.5793 kd 0.4114, 69 ms/step, 2 min to go223:55:25   control s2: step 7000/8000, loss 1.0816 ce 0.6954 kd 0.4828, 69 ms/step, 1 min to go223:56:35   control s2: step 8000/8000, loss 0.8517 ce 0.5243 kd 0.4093, 69 ms/step, 0 min to go223:56:42 ==== fine-tuning augmented, seed 0: 8000 batches of 16
+/root/projects/iride_onboard-burnscar-mapper/paper_prep2.py:633: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+23:56:42   augmented s0: step 1/8000, loss 7.3214 ce 7.2774 kd 0.0551, 103 ms/step, 14 min to go223:58:01   augmented s0: step 1000/8000, loss 1.1243 ce 0.7575 kd 0.4585, 79 ms/step, 9 min to go223:59:21   augmented s0: step 2000/8000, loss 1.6610 ce 1.2886 kd 0.4655, 79 ms/step, 8 min to go000:00:40   augmented s0: step 3000/8000, loss 1.0662 ce 0.6151 kd 0.5638, 79 ms/step, 7 min to go000:01:59   augmented s0: step 4000/8000, loss 1.1378 ce 0.8041 kd 0.4171, 79 ms/step, 5 min to go000:03:18   augmented s0: step 5000/8000, loss 0.9747 ce 0.6639 kd 0.3885, 79 ms/step, 4 min to go000:04:37   augmented s0: step 6000/8000, loss 0.8828 ce 0.6408 kd 0.3025, 79 ms/step, 3 min to go000:05:59   augmented s0: step 7000/8000, loss 1.0601 ce 0.7294 kd 0.4134, 80 ms/step, 1 min to go000:07:22   augmented s0: step 8000/8000, loss 1.0341 ce 0.6561 kd 0.4726, 80 ms/step, 0 min to go000:07:28 ==== fine-tuning augmented, seed 1: 8000 batches of 16
+/root/projects/iride_onboard-burnscar-mapper/paper_prep2.py:633: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+00:07:28   augmented s1: step 1/8000, loss 6.4943 ce 6.4453 kd 0.0612, 116 ms/step, 15 min to g0000:08:47   augmented s1: step 1000/8000, loss 0.8585 ce 0.5177 kd 0.4261, 79 ms/step, 9 min to g0000:10:07   augmented s1: step 2000/8000, loss 0.7657 ce 0.4662 kd 0.3744, 80 ms/step, 8 min to g0000:11:26   augmented s1: step 3000/8000, loss 1.2950 ce 0.8584 kd 0.5458, 79 ms/step, 7 min to g0000:12:45   augmented s1: step 4000/8000, loss 1.0194 ce 0.5953 kd 0.5301, 79 ms/step, 5 min to g0000:14:05   augmented s1: step 5000/8000, loss 1.2558 ce 0.7454 kd 0.6381, 79 ms/step, 4 min to g0000:15:24   augmented s1: step 6000/8000, loss 0.7877 ce 0.5135 kd 0.3427, 79 ms/step, 3 min to g0000:16:47   augmented s1: step 7000/8000, loss 0.8317 ce 0.6010 kd 0.2885, 80 ms/step, 1 min to g0000:18:11   augmented s1: step 8000/8000, loss 0.7828 ce 0.4908 kd 0.3650, 80 ms/step, 0 min to g0000:18:18 ==== fine-tuning augmented, seed 2: 8000 batches of 16
+/root/projects/iride_onboard-burnscar-mapper/paper_prep2.py:633: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+00:18:18   augmented s2: step 1/8000, loss 6.5169 ce 6.3960 kd 0.1511, 115 ms/step, 15 min to g0000:19:37   augmented s2: step 1000/8000, loss 0.9494 ce 0.5779 kd 0.4644, 80 ms/step, 9 min to g0000:20:57   augmented s2: step 2000/8000, loss 0.8904 ce 0.5224 kd 0.4599, 80 ms/step, 8 min to g0000:22:17   augmented s2: step 3000/8000, loss 1.0071 ce 0.7746 kd 0.2906, 80 ms/step, 7 min to g0000:23:37   augmented s2: step 4000/8000, loss 1.2380 ce 0.7817 kd 0.5704, 80 ms/step, 5 min to g0000:24:57   augmented s2: step 5000/8000, loss 0.9307 ce 0.5321 kd 0.4983, 80 ms/step, 4 min to g0000:26:17   augmented s2: step 6000/8000, loss 1.0057 ce 0.6629 kd 0.4286, 80 ms/step, 3 min to g0000:27:41   augmented s2: step 7000/8000, loss 1.1167 ce 0.7470 kd 0.4622, 80 ms/step, 1 min to g0000:29:05   augmented s2: step 8000/8000, loss 0.8882 ce 0.5618 kd 0.4080, 81 ms/step, 0 min to go
+00:29:05 validation: flown architecture as trained, seed 00:29:30 validation: flown architecture as trained, seed 1
+0000:29:35 validation: flown architecture as trained, seed 0000:29:41 validation: control, seed 00:29:47 validation: control, seed 1
+00:29:53 validation: control, seed 2
+00:29:58 validation: augmented, seed 0
+00:30:03 validation: augmented, seed 1
+00:30:09 validation: augmented, seed 2
+00:30:13 labelled stress test on the validation windows
+00:31:31 decision: the flown network stays (the augmented one is reported, not flown)
+           val_mean  val_sd  seeds  stress_mean  val_se
+condition                                              
+augmented    0.4680  0.0353      3          0.0  0.0204
+control      0.3973  0.0686      3          0.0  0.0396
+original     0.6777  0.0406      3          0.0  0.0234
+00:31:31 test: flown architecture as trained, seed 0
+00:31:55 test: flown architecture as trained, seed 1
+0000:32:02 test: flown architecture as trained, seed 0000:32:09 test: control, seed 00:32:17 test: control, seed 1
+00:32:23 test: control, seed 2
+00:32:30 test: augmented, seed 0
+00:32:37 test: augmented, seed 1
+00:32:44 test: augmented, seed 2
+00:35:27 test split, mean and sd over the three seeds:
+          heo_test_labels_fresh_iou         heo_test_labels_burn_iou         heo_test_labels_fresh_iou_scene_mean         phisat2_test_labels_fresh_iou         phisat2_test_labels_burn_iou         phisat2_test_labels_fresh_iou_scene_mean         s2_test_labels_fresh_iou         s2_test_labels_burn_iou         s2_test_labels_fresh_iou_scene_mean        
+                               mean     std                     mean     std                                 mean     std                          mean     std                         mean     std                                     mean     std                     mean     std                    mean     std                                mean     std
+condition                                                                                                                                                                                                                                                                                                                                                         
+augmented                    0.4031  0.0262                   0.4895  0.0084                               0.4745  0.0226                        0.6840  0.0291                       0.8561  0.0013                                   0.6079  0.0251                   0.5692  0.0504                  0.3701  0.0088                              0.5692  0.0504
+control                      0.4060  0.0321                   0.4813  0.0184                               0.4771  0.0472                        0.6886  0.0663                       0.8530  0.0027                                   0.5976  0.0616                   0.5458  0.1150                  0.3676  0.0105                              0.5458  0.1150
+original                     0.5484  0.0074                   0.4317  0.0351                               0.5842  0.0167                        0.8822  0.0029                       0.8536  0.0038                                   0.8249  0.0061                   0.6803  0.0538                  0.3958  0.0352                              0.7220  0.0906
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/torch/onnx/_internal/torchscript_exporter/jit_utils.py:308: UserWarning: Constant folding - Only steps=1 can be constant folded for opset >= 10 onnx::Slice op. Constant folding not applied. (Triggered internally at /pytorch/torch/csrc/jit/passes/onnx/constant_fold.cpp:178.)
+  _C._jit_pass_onnx_node_shape_type_inference(node, params_dict, opset_version)
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:714: UserWarning: Constant folding - Only steps=1 can be constant folded for opset >= 10 onnx::Slice op. Constant folding not applied. (Triggered internally at /pytorch/torch/csrc/jit/passes/onnx/constant_fold.cpp:178.)
+  _C._jit_pass_onnx_graph_shape_type_inference(
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py:1187: UserWarning: Constant folding - Only steps=1 can be constant folded for opset >= 10 onnx::Slice op. Constant folding not applied. (Triggered internally at /pytorch/torch/csrc/jit/passes/onnx/constant_fold.cpp:178.)
+  _C._jit_pass_onnx_graph_shape_type_inference(
+Tr00:35:36 exported models/onboard/burnscar_pynas_r2f4_aug: IR 1.918 MB, compiled True, reported only (the decision keeps the flown network)
+00:35:37 ======== augment done in 69.2 min
+00:35:37 ======== l1b
+00:35:37 ==== L1B test, flown network (deliveries/00_burnt-area-seg_20261019_L1C-flatsat/models/burnscar_pynas_r2f4.xml)
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+model deliveries/00_burnt-area-seg_20261019_L1C-flatsat/models/burnscar_pynas_r2f4.xml
+normalisation models/pynas/argos_check/L1C-flatsat/burnscar/app/model_input.json: clip 1.2, mean [0.1239, 0.1238, 0.1312, 0.1541, 0.2077, 0.2363, 0.2308], std [0.0383, 0.0489, 0.0649, 0.0664, 0.0762, 0.0859, 0.089]
+6 acquisitions with L1B and L1C: IMH03_20260813T122658, IMH03_20260824T122543, IMH04_20260716T122525, IMH04_20260727T122441, IMH06_20260718T122612, IMH08_20260815T122819
+
+==== IMH03_20260813T122658
+  U = d^2 / cos(zenith): 1.20446 from the L1B date and sun elevation (58.47 deg); in the L1C metadata 1.15129 (ratio 1.0462); the U of the L1C needs a sun elevation of 63.09 deg
+  L1B 4106 x 4096 px, converted in 4.8 s (4.8 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue -0.0/+0.0, green -0.0/+0.0, re1 -0.0/+0.0, re2 -0.1/-0.0, re3 +0.0/-0.1, nir +0.1/-0.1
+  placement: L1B row=line, correlation peak 0.183, 100% of the windows matched, residual 0.09 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.046 (0.990), green 1.047 (0.989), red 1.048 (0.993), re1 1.047 (0.984), re2 1.047 (0.968), re3 1.047 (0.973), nir 1.046 (0.985); with the U of the L1C: blue 1.000, green 1.001, red 1.001, re1 1.001, re2 1.001, re3 1.001, nir 1.000
+  L1B, U computed on board, native pixel: 99.62% of the pixels in the same class as from L1C; burn IoU 0.840, precision 0.960, recall 0.871 (L1C as reference); burnt area 280.4 ha (L1C 302.0 ha)
+  L1B, U of the L1C metadata, native pixel: 99.62% of the pixels in the same class as from L1C; burn IoU 0.840, precision 0.958, recall 0.872 (L1C as reference); burnt area 280.9 ha (L1C 302.0 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.62% of the pixels in the same class as from L1C; burn IoU 0.847, precision 0.926, recall 0.908 (L1C as reference); burnt area 303.0 ha (L1C 302.0 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt   280.4 ha (proper 280.4)
+    no sun term (U = 1)                    same class  99.90%   burn IoU 0.955   burnt   282.4 ha (proper 280.4)
+    one E_sun for all bands                same class  97.53%   burn IoU 0.562   burnt   460.9 ha (proper 280.4)
+    raw L1B values / 4094, no conversion   same class  83.39%   burn IoU 0.000   burnt     0.0 ha (proper 280.4)
+    all bands x 0.8                        same class  99.87%   burn IoU 0.947   burnt   282.8 ha (proper 280.4)
+    all bands x 0.9                        same class  99.94%   burn IoU 0.972   burnt   281.3 ha (proper 280.4)
+    all bands x 1.1                        same class  99.95%   burn IoU 0.978   burnt   275.7 ha (proper 280.4)
+    all bands x 1.2                        same class  99.92%   burn IoU 0.960   burnt   269.7 ha (proper 280.4)
+    NIR only x 0.9                         same class  99.91%   burn IoU 0.961   burnt   287.6 ha (proper 280.4)
+    NIR only x 1.1                         same class  99.92%   burn IoU 0.964   burnt   278.4 ha (proper 280.4)
+    red edge 2 px off                      same class  99.85%   burn IoU 0.934   burnt   297.4 ha (proper 280.4)
+    red edge 5 px off                      same class  99.65%   burn IoU 0.857   burnt   319.4 ha (proper 280.4)
+    red edge 10 px off                     same class  99.70%   burn IoU 0.876   burnt   298.3 ha (proper 280.4)
+    resolution 5.7 m                       same class  99.83%   burn IoU 0.924   burnt   294.4 ha (proper 280.4)
+    resolution 11.4 m                      same class  99.41%   burn IoU 0.777   burnt   325.1 ha (proper 280.4)
+    noise 1% reflectance                   same class  99.64%   burn IoU 0.850   burnt   305.3 ha (proper 280.4)
+    noise 3% reflectance                   same class  97.97%   burn IoU 0.035   burnt    17.4 ha (proper 280.4)
+    noise 1 x measured                     same class  99.98%   burn IoU 0.990   burnt   282.2 ha (proper 280.4)
+    noise 2 x measured                     same class  99.96%   burn IoU 0.980   burnt   283.1 ha (proper 280.4)
+    noise 4 x measured                     same class  99.84%   burn IoU 0.927   burnt   295.2 ha (proper 280.4)
+    noise 8 x measured                     same class  99.67%   burn IoU 0.863   burnt   308.4 ha (proper 280.4)
+    red edge not binned (noise x 2)        same class  99.98%   burn IoU 0.988   burnt   281.4 ha (proper 280.4)
+==== IMH03_20260824T122543
+  U = d^2 / cos(zenith): 1.23416 from the L1B date and sun elevation (55.92 deg); in the L1C metadata 1.17722 (ratio 1.0484); the U of the L1C needs a sun elevation of 60.26 deg
+  L1C stack against the training stack: 95.22% of the values identical, mean difference 0.05
+  map from L1C here against the flatsat map: 99.85% of the pixels alike
+  L1B 4106 x 4096 px, converted in 3.0 s (3.0 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue +0.0/-0.0, green +0.0/-0.0, re1 -0.0/+0.0, re2 +0.1/-0.2, re3 +0.1/-0.0, nir +0.2/-0.1
+  placement: L1B row=line, correlation peak 0.344, 100% of the windows matched, residual 0.13 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.048 (0.961), green 1.049 (0.958), red 1.049 (0.970), re1 1.048 (0.963), re2 1.048 (0.948), re3 1.048 (0.960), nir 1.048 (0.962); with the U of the L1C: blue 1.000, green 1.001, red 1.001, re1 0.999, re2 1.000, re3 1.000, nir 0.999
+  L1B, U computed on board, native pixel: 99.76% of the pixels in the same class as from L1C; burn IoU 0.679, precision 0.817, recall 0.801 (L1C as reference); burnt area 77.3 ha (L1C 80.2 ha)
+  L1B, U of the L1C metadata, native pixel: 99.77% of the pixels in the same class as from L1C; burn IoU 0.694, precision 0.830, recall 0.809 (L1C as reference); burnt area 76.8 ha (L1C 80.2 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.75% of the pixels in the same class as from L1C; burn IoU 0.678, precision 0.822, recall 0.795 (L1C as reference); burnt area 76.3 ha (L1C 80.2 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt    77.3 ha (proper 77.3)
+    no sun term (U = 1)                    same class  99.91%   burn IoU 0.849   burnt    71.2 ha (proper 77.3)
+    one E_sun for all bands                same class  98.95%   burn IoU 0.362   burnt   145.0 ha (proper 77.3)
+    raw L1B values / 4094, no conversion   same class  66.57%   burn IoU 0.000   burnt     0.0 ha (proper 77.3)
+    all bands x 0.8                        same class  99.90%   burn IoU 0.839   burnt    70.6 ha (proper 77.3)
+    all bands x 0.9                        same class  99.95%   burn IoU 0.925   burnt    75.4 ha (proper 77.3)
+    all bands x 1.1                        same class  99.96%   burn IoU 0.943   burnt    77.6 ha (proper 77.3)
+    all bands x 1.2                        same class  99.94%   burn IoU 0.905   burnt    78.5 ha (proper 77.3)
+    NIR only x 0.9                         same class  99.92%   burn IoU 0.883   burnt    79.9 ha (proper 77.3)
+    NIR only x 1.1                         same class  99.88%   burn IoU 0.823   burnt    66.4 ha (proper 77.3)
+    red edge 2 px off                      same class  99.90%   burn IoU 0.862   burnt    86.6 ha (proper 77.3)
+    red edge 5 px off                      same class  99.77%   burn IoU 0.723   burnt    85.1 ha (proper 77.3)
+    red edge 10 px off                     same class  99.61%   burn IoU 0.474   burnt    59.1 ha (proper 77.3)
+    resolution 5.7 m                       same class  99.83%   burn IoU 0.779   burnt    90.9 ha (proper 77.3)
+    resolution 11.4 m                      same class  99.45%   burn IoU 0.504   burnt   133.2 ha (proper 77.3)
+    noise 1% reflectance                   same class  99.83%   burn IoU 0.753   burnt    81.8 ha (proper 77.3)
+    noise 3% reflectance                   same class  99.41%   burn IoU 0.098   burnt    19.0 ha (proper 77.3)
+    noise 1 x measured                     same class  99.99%   burn IoU 0.982   burnt    77.9 ha (proper 77.3)
+    noise 2 x measured                     same class  99.98%   burn IoU 0.971   burnt    77.4 ha (proper 77.3)/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+
+    noise 4 x measured                     same class  99.95%   burn IoU 0.927   burnt    80.1 ha (proper 77.3)
+    noise 8 x measured                     same class  99.89%   burn IoU 0.826   burnt    78.2 ha (proper 77.3)
+    red edge not binned (noise x 2)        same class  99.99%   burn IoU 0.985   burnt    77.4 ha (proper 77.3)
+==== IMH04_20260716T122525
+  U = d^2 / cos(zenith): 1.14753 from the L1B date and sun elevation (64.20 deg); in the L1C metadata 1.10973 (ratio 1.0341); the U of the L1C needs a sun elevation of 68.59 deg
+  L1B 4106 x 4096 px, converted in 3.2 s (3.2 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue +0.0/+0.0, green +0.0/+0.0, re1 +0.0/+0.0, re2 -0.2/+0.2, re3 +0.7/-0.9, nir +0.4/-0.5
+  placement: L1B row=line, correlation peak 0.287, 100% of the windows matched, residual 0.64 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.035 (0.919), green 1.035 (0.909), red 1.035 (0.929), re1 1.035 (0.942), re2 1.032 (0.870), re3 1.033 (0.891), nir 1.033 (0.871); with the U of the L1C: blue 1.001, green 1.001, red 1.001, re1 1.001, re2 0.999, re3 0.999, nir 0.999
+  L1B, U computed on board, native pixel: 99.67% of the pixels in the same class as from L1C; burn IoU 0.297, precision 0.415, recall 0.513 (L1C as reference); burnt area 45.9 ha (L1C 36.8 ha)
+  L1B, U of the L1C metadata, native pixel: 99.68% of the pixels in the same class as from L1C; burn IoU 0.297, precision 0.420, recall 0.505 (L1C as reference); burnt area 44.6 ha (L1C 36.8 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.55% of the pixels in the same class as from L1C; burn IoU 0.273, precision 0.327, recall 0.624 (L1C as reference); burnt area 70.3 ha (L1C 36.8 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt    45.9 ha (proper 45.9)
+    no sun term (U = 1)                    same class  99.93%   burn IoU 0.793   burnt    37.4 ha (proper 45.9)
+    one E_sun for all bands                same class  99.46%   burn IoU 0.102   burnt    19.3 ha (proper 45.9)
+    raw L1B values / 4094, no conversion   same class  95.95%   burn IoU 0.000   burnt     0.0 ha (proper 45.9)
+    all bands x 0.8                        same class  99.88%   burn IoU 0.640   burnt    30.0 ha (proper 45.9)
+    all bands x 0.9                        same class  99.95%   burn IoU 0.839   burnt    39.7 ha (proper 45.9)
+    all bands x 1.1                        same class  99.95%   burn IoU 0.866   burnt    45.9 ha (proper 45.9)
+    all bands x 1.2                        same class  99.92%   burn IoU 0.774   burnt    42.0 ha (proper 45.9)
+    NIR only x 0.9                         same class  99.91%   burn IoU 0.753   burnt    40.9 ha (proper 45.9)
+    NIR only x 1.1                         same class  99.89%   burn IoU 0.738   burnt    52.8 ha (proper 45.9)
+    red edge 2 px off                      same class  99.90%   burn IoU 0.747   burnt    51.5 ha (proper 45.9)
+    red edge 5 px off                      same class  99.83%   burn IoU 0.597   burnt    46.3 ha (proper 45.9)
+    red edge 10 px off                     same class  99.74%   burn IoU 0.368   burnt    32.0 ha (proper 45.9)
+    resolution 5.7 m                       same class  99.70%   burn IoU 0.492   burnt    75.5 ha (proper 45.9)
+    resolution 11.4 m                      same class  99.18%   burn IoU 0.232   burnt   134.4 ha (proper 45.9)
+    noise 1% reflectance                   same class  99.68%   burn IoU 0.284   burnt    32.9 ha (proper 45.9)
+    noise 3% reflectance                   same class  99.68%   burn IoU 0.041   burnt     1.9 ha (proper 45.9)
+    noise 1 x measured                     same class  99.99%   burn IoU 0.962   burnt    45.5 ha (proper 45.9)
+    noise 2 x measured                     same class  99.97%   burn IoU 0.919   burnt    46.6 ha (proper 45.9)
+    noise 4 x measured                     same class  99.91%   burn IoU 0.772   burnt    45.4 ha (proper 45.9)
+    noise 8 x measured                     same class  99.77%   burn IoU 0.408   burnt    30.0 ha (proper 45.9)
+    red edge not binned (noise x 2)        same class  99.98%   burn IoU 0.941   burnt    47.0 ha (proper 45.9)
+==== IMH04_20260727T122441
+  U = d^2 / cos(zenith): 1.15444 from the L1B date and sun elevation (63.31 deg); in the L1C metadata 1.11023 (ratio 1.0398); the U of the L1C needs a sun elevation of 68.29 deg
+  L1B 4106 x 4096 px, converted in 3.3 s (3.3 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue +0.0/+0.0, green +0.0/-0.0, re1 +0.0/-0.0, re2 +0.1/-0.1, re3 +0.0/-0.1, nir -0.1/-0.0
+  placement: L1B row=line, correlation peak 0.217, 100% of the windows matched, residual 0.27 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.039 (0.957), green 1.042 (0.950), red 1.039 (0.967), re1 1.039 (0.955), re2 1.040 (0.905), re3 1.040 (0.924), nir 1.039 (0.920); with the U of the L1C: blue 0.999, green 1.002, red 0.999, re1 0.999, re2 1.000, re3 1.000, nir 0.999
+  L1B, U computed on board, native pixel: 99.99% of the pixels in the same class as from L1C; burn IoU 0.521, precision 0.746, recall 0.633 (L1C as reference); burnt area 1.5 ha (L1C 2.5 ha)
+  L1B, U of the L1C metadata, native pixel: 99.99% of the pixels in the same class as from L1C; burn IoU 0.507, precision 0.713, recall 0.638 (L1C as reference); burnt area 1.6 ha (L1C 2.5 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.99% of the pixels in the same class as from L1C; burn IoU 0.303, precision 0.944, recall 0.309 (L1C as reference); burnt area 0.6 ha (L1C 2.5 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt     1.5 ha (proper 1.5)
+    no sun term (U = 1)                    same class 100.00%   burn IoU 0.794   burnt     1.7 ha (proper 1.5)
+    one E_sun for all bands                same class  99.75%   burn IoU 0.060   burnt     9.1 ha (proper 1.5)
+    raw L1B values / 4094, no conversion   same class  97.08%   burn IoU 0.000   burnt     0.0 ha (proper 1.5)
+    all bands x 0.8                        same class 100.00%   burn IoU 0.699   burnt     1.8 ha (proper 1.5)
+    all bands x 0.9                        same class 100.00%   burn IoU 0.853   burnt     1.7 ha (proper 1.5)
+    all bands x 1.1                        same class 100.00%   burn IoU 0.687   burnt     1.0 ha (proper 1.5)
+    all bands x 1.2                        same class  99.99%   burn IoU 0.275   burnt     0.4 ha (proper 1.5)
+    NIR only x 0.9                         same class  99.99%   burn IoU 0.651   burnt     2.0 ha (proper 1.5)
+    NIR only x 1.1                         same class 100.00%   burn IoU 0.653   burnt     1.0 ha (proper 1.5)
+    red edge 2 px off                      same class 100.00%   burn IoU 0.707   burnt     2.1 ha (proper 1.5)
+    red edge 5 px off                      same class  99.99%   burn IoU 0.572   burnt     2.3 ha (proper 1.5)
+    red edge 10 px off                     same class  99.97%   burn IoU 0.158   burnt     3.3 ha (proper 1.5)
+    resolution 5.7 m                       same class 100.00%   burn IoU 0.791   burnt     1.6 ha (proper 1.5)
+    resolution 11.4 m                      same class  99.92%   burn IoU 0.099   burnt    11.3 ha (proper 1.5)
+    noise 1% reflectance                   same class  99.99%   burn IoU 0.155   burnt     0.3 ha (proper 1.5)
+    noise 3% reflectance                   same class  99.98%   burn IoU 0.000   burnt     0.6 ha (proper 1.5)
+    noise 1 x measured                     same class 100.00%   burn IoU 0.928   burnt     1.4 ha (proper 1.5)
+    noise 2 x measured                     same class 100.00%   burn IoU 0.974   burnt     1.5 ha (proper 1.5)
+    noise 4 x measured                     same class 100.00%   burn IoU 0.826   burnt     1.3 ha (proper 1.5)
+    noise 8 x measured                     same class  99.99%   burn IoU 0.119   burnt     0.2 ha (proper 1.5)
+    red edge not binned (noise x 2)        same class 100.00%   burn IoU 0.971   burnt     1.5 ha (proper 1.5)/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+
+==== IMH06_20260718T122612
+  U = d^2 / cos(zenith): 1.14177 from the L1B date and sun elevation (64.78 deg); in the L1C metadata 1.10295 (ratio 1.0352); the U of the L1C needs a sun elevation of 69.48 deg
+  L1B 4106 x 4096 px, converted in 3.3 s (3.3 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue +0.0/+0.0, green -0.0/+0.0, re1 -0.0/+0.0, re2 -0.0/-0.1, re3 +0.0/+0.0, nir -0.1/-0.1
+  placement: L1B row=line, correlation peak 0.323, 100% of the windows matched, residual 0.03 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.037 (0.969), green 1.037 (0.983), red 1.034 (0.984), re1 1.033 (0.991), re2 1.034 (0.994), re3 1.035 (0.993), nir 1.035 (0.994); with the U of the L1C: blue 1.001, green 1.002, red 0.999, re1 0.998, re2 0.999, re3 1.000, nir 1.000
+  L1B, U computed on board, native pixel: 83.01% of the pixels in the same class as from L1C; burn IoU 0.415, precision 0.856, recall 0.447 (L1C as reference); burnt area 10.8 ha (L1C 21.2 ha)
+  L1B, U of the L1C metadata, native pixel: 84.39% of the pixels in the same class as from L1C; burn IoU 0.415, precision 
+==== IMH06_20260718T122612
+  U = d^2 / cos(zenith): 1.14177 from the L1B date and sun elevation (64.78 deg); in the L1C metadata 1.10295 (ratio 1.0352); the U of the L1C needs a sun elevation of 69.48 deg
+  L1B 4106 x 4096 px, converted in 2.4 s (2.4 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue +0.0/+0.0, green -0.0/+0.0, re1 -0.0/+0.0, re2 -0.0/-0.1, re3 +0.0/+0.0, nir -0.1/-0.1
+  placement: L1B row=line, correlation peak 0.323, 100% of the windows matched, residual 0.03 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.037 (0.969), green 1.037 (0.983), red 1.034 (0.984), re1 1.033 (0.991), re2 1.034 (0.994), re3 1.035 (0.993), nir 1.035 (0.994); with the U of the L1C: blue 1.001, green 1.002, red 0.999, re1 0.998, re2 0.999, re3 1.000, nir 1.000
+  L1B, U computed on board, native pixel: 83.01% of the pixels in the same class as from L1C; burn IoU 0.415, precision 0.856, recall 0.447 (L1C as reference); burnt area 10.8 ha (L1C 21.2 ha)
+  L1B, U of the L1C metadata, native pixel: 84.39% of the pixels in the same class as from L1C; burn IoU 0.415, precision 0.863, recall 0.444 (L1C as reference); burnt area 10.6 ha (L1C 21.2 ha)
+  L1B, U computed on board, resampled to 2.5 m: 79.80% of the pixels in the same class as from L1C; burn IoU 0.327, precision 0.440, recall 0.561 (L1C as reference); burnt area 26.3 ha (L1C 21.2 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt    10.8 ha (proper 10.8)
+    no sun term (U = 1)                    same class  86.10%   burn IoU 0.841   burnt    10.1 ha (proper 10.8)
+    one E_sun for all bands                same class  70.93%   burn IoU 0.111   burnt    31.7 ha (proper 10.8)
+    raw L1B values / 4094, no conversion   same class  67.05%   burn IoU 0.000   burnt     1.8 ha (proper 10.8)
+    all bands x 0.8                        same class  84.70%   burn IoU 0.759   burnt     9.2 ha (proper 10.8)
+    all bands x 0.9                        same class  86.84%   burn IoU 0.863   burnt    10.3 ha (proper 10.8)
+    all bands x 1.1                        same class  84.86%   burn IoU 0.822   burnt    10.8 ha (proper 10.8)
+    all bands x 1.2                        same class  65.08%   burn IoU 0.632   burnt    10.6 ha (proper 10.8)
+    NIR only x 0.9                         same class  80.37%   burn IoU 0.732   burnt    11.0 ha (proper 10.8)
+    NIR only x 1.1                         same class  84.16%   burn IoU 0.592   burnt    10.3 ha (proper 10.8)
+    red edge 2 px off                      same class  98.40%   burn IoU 0.848   burnt    11.8 ha (proper 10.8)
+    red edge 5 px off                      same class  97.06%   burn IoU 0.576   burnt    17.0 ha (proper 10.8)
+    red edge 10 px off                     same class  96.27%   burn IoU 0.395   burnt    20.9 ha (proper 10.8)
+    resolution 5.7 m                       same class  81.24%   burn IoU 0.616   burnt     8.5 ha (proper 10.8)
+    resolution 11.4 m                      same class  77.80%   burn IoU 0.138   burnt    34.7 ha (proper 10.8)
+    noise 1% reflectance                   same class  72.41%   burn IoU 0.461   burnt    18.4 ha (proper 10.8)
+    noise 3% reflectance                   same class  71.51%   burn IoU 0.103   burnt     7.5 ha (proper 10.8)
+    noise 1 x measured                     same class  87.47%   burn IoU 0.964   burnt    11.2 ha (proper 10.8)
+    noise 2 x measured                     same class  83.11%   burn IoU 0.892   burnt    12.1 ha (proper 10.8)
+    noise 4 x measured                     same class  88.14%   burn IoU 0.807   burnt    13.4 ha (proper 10.8)
+    noise 8 x measured                     same class  72.91%   burn IoU 0.584   burnt    15.5 ha (proper 10.8)
+    red edge not binned (noise x 2)        same class  84.95%   burn IoU 0.952   burnt    11.3 ha (proper 10.8)
+==== IMH08_20260815T122819
+  U = d^2 / cos(zenith): 1.20104 from the L1B date and sun elevation (58.67 deg); in the L1C metadata 1.14749 (ratio 1.0467); the U of the L1C needs a sun elevation of 63.38 deg
+  L1B 4106 x 4096 px, converted in 2.6 s (2.6 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue -0.0/+0.1, green -0.0/+0.0, re1 -0.1/+0.0, re2 +0.4/-0.8, re3 +83.9/-74.1, nir +1.1/-1.1
+  placement: L1B row=line, correlation peak 0.250, 100% of the windows matched, residual 0.02 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.048 (0.982), green 1.050 (0.990), red 1.048 (0.990), re1 1.054 (0.994), re2 1.053 (0.996), re3 1.049 (0.996), nir 1.059 (0.997); with the U of the L1C: blue 1.001, green 1.004, red 1.001, re1 1.008, re2 1.006, re3 1.002, nir 1.012
+  L1B, U computed on board, native pixel: 99.80% of the pixels in the same class as from L1C; burn IoU 0.479, precision 0.532, recall 0.829 (L1C as reference); burnt area 35.1 ha (L1C 22.6 ha)
+  L1B, U of the L1C metadata, native pixel: 99.81% of the pixels in the same class as from L1C; burn IoU 0.496, precision 0.555, recall 0.824 (L1C as reference); burnt area 33.4 ha (L1C 22.6 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.81% of the pixels in the same class as from L1C; burn IoU 0.483, precision 0.541, recall 0.819 (L1C as reference); burnt area 34.1 ha (L1C 22.6 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt    35.1 ha (proper 35.1)
+    no sun term (U = 1)                    same class  99.92%   burn IoU 0.790   burnt    27.9 ha (proper 35.1)
+    one E_sun for all bands                same class  95.83%   burn IoU 0.127   burnt    33.4 ha (proper 35.1)
+    raw L1B values / 4094, no conversion   same class  99.17%   burn IoU 0.000   burnt    62.9 ha (proper 35.1)
+    all bands x 0.8                        same class  99.91%   burn IoU 0.736   burnt    26.0 ha (proper 35.1)
+    all bands x 0.9                        same class  99.96%   burn IoU 0.887   burnt    31.2 ha (proper 35.1)
+    all bands x 1.1                        same class  99.96%   burn IoU 0.904   burnt    38.2 ha (proper 35.1)
+    all bands x 1.2                        same class  99.93%   burn IoU 0.830   burnt    40.3 ha (proper 35.1)
+    NIR only x 0.9                         same class  99.95%   burn IoU 0.902   burnt    33.5 ha (proper 35.1)
+    NIR only x 1.1                         same class  99.94%   burn IoU 0.859   burnt    35.0 ha (proper 35.1)
+    red edge 2 px off                      same class  99.94%   burn IoU 0.837   burnt    40.6 ha (proper 35.1)
+    red edge 5 px off                      same class  99.91%   burn IoU 0.810   burnt    39.9 ha (proper 35.1)
+    red edge 10 px off                     same class  99.85%   burn IoU 0.687   burnt    38.1 ha (proper 35.1)
+    resolution 5.7 m                       same class  99.95%   burn IoU 0.879   burnt    34.3 ha (proper 35.1)
+    resolution 11.4 m                      same class  99.83%   burn IoU 0.514   burnt    21.5 ha (proper 35.1)
+    noise 1% reflectance                   same class  99.81%   burn IoU 0.632   burnt    39.7 ha (proper 35.1)
+    noise 3% reflectance                   same class  99.75%   burn IoU 0.249   burnt    10.8 ha (proper 35.1)
+    noise 1 x measured                     same class  9
+
+scene                           IMH03_20260813T122658  IMH03_20260824T122543  IMH04_20260716T122525  IMH04_20260727T122441  IMH06_20260718T122612  IMH08_20260815T122819
+u_calc_over_l1c                                 1.046                  1.048                  1.034                  1.040                  1.035                  1.047
+sun_elevation_l1c                              58.512                 55.968                 64.243                 63.356                 64.824                 58.710
+sun_elevation_implied_by_u_l1c                 63.086                 60.265                 68.594                 68.286                 69.478                 63.381
+geometry_residual_px                            0.090                  0.131                  0.644                  0.265                  0.033                  0.023
+refl_ratio_red                                  1.048                  1.049                  1.035                  1.039                  1.034                  1.048
+refl_r2_red                                     0.993                  0.970                  0.929                  0.96
+
+scene                           IMH03_20260813T122658  IMH03_20260824T122543  IMH04_20260716T122525  IMH04_20260727T122441  IMH06_20260718T122612  IMH08_20260815T122819
+u_calc_over_l1c                                 1.046                  1.048                  1.034                  1.040                  1.035                  1.047
+sun_elevation_l1c                              58.512                 55.968                 64.243                 63.356                 64.824                 58.710
+sun_elevation_implied_by_u_l1c                 63.086                 60.265                 68.594                 68.286                 69.478                 63.381
+geometry_residual_px                            0.090                  0.131                  0.644                  0.265                  0.033                  0.023
+refl_ratio_red                                  1.048                  1.049                  1.035                  1.039                  1.034                  1.048
+refl_r2_red                                     0.993                  0.970                  0.929                  0.967                  0.984                  0.990
+refl_ratio_nir                                  1.046                  1.048                  1.033                  1.039                  1.035                  1.059
+refl_r2_nir                                     0.985                  0.962                  0.871                  0.920                  0.994                  0.997
+l1c_burn_ha                                   302.009                 80.249                 36.756                  2.487                 21.185                 22.638
+l1b_u_calc_burn_ha                            280.364                 77.344                 45.911                  1.508                 10.783                 35.050
+l1b_u_l1c_burn_ha                             280.914                 76.813                 44.642                  1.590                 10.618                 33.360
+l1b_u_calc_same_class                           0.996                  0.998                  0.997                  1.000                  0.830                  0.998
+l1b_u_l1c_same_class                            0.996                  0.998                  0.997                  1.000                  0.844                  0.998
+l1b_u_calc_burn_iou                             0.840                  0.679                  0.297                  0.521                  0.415                  0.479
+l1b_u_l1c_burn_iou                              0.840                  0.694                  0.297                  0.507                  0.415                  0.496
+l1b_u_calc_2p5m_burn_iou                        0.847                  0.678                  0.273                  0.303                  0.327                  0.483
+l1b_u_calc_2p5m_burn_ha                       303.023                 76.251                 70.259                  0.581                 26.314                 34.084
+convert_s_per_4096_chip                         3.542                  3.283                  2.648                  2.923                  2.395                  2.628
+
+results: results/paper_prep2/l1b_flown/summary.csv (everything per acquisition), coefficients.json (gains, offsets, E_sun), *_l1b_vs_l1c.png (panels), *_map_from_*.tif
+
+stress test, all acquisitions together:
+               group                              variant  burn_iou  same_class  burn_ha  burn_ha_proper  burn_area_ratio
+            baseline                    proper conversion     1.000       1.000  450.960          450.96            1.000
+       skipped steps                  no sun term (U = 1)     0.904       0.976  430.721          450.96            0.955
+       skipped steps              one E_sun for all bands     0.427       0.937  699.438          450.96            1.551
+       skipped steps raw L1B values / 4094, no conversion     0.000       0.849   64.705          450.96            0.143
+   radiometric error                      all bands x 0.8     0.875       0.974  420.274          450.96            0.932
+   radiometric error                      all bands x 0.9     0.941       0.978  439.653          450.96            0.975
+   radiometric error                      all bands x 1.1     0.949       0.974  449.226          450.96            0.996
+   radiometric error                      all bands x 1.2     0.908       0.941  441.352          450.96            0.979
+   radiometric error                       NIR only x 0.9     0.913       0.967  454.775          450.96            1.008
+   radiometric error                       NIR only x 1.1     0.894       0.973  443.919          450.96            0.984
+      band alignment                    red edge 2 px off     0.889       0.997  490.063          450.96            1.087
+      band alignment                    red edge 5 px off     0.791       0.994  509.877          450.96            1.131
+      band alignment                   red edge 10 px off     0.708       0.992  451.730          450.96            1.002
+resolution and noise                     resolution 5.7 m     0.820     /root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+model models/onboard/burnscar_pynas_r2f4_aug/burnscar_pynas_r2f4_aug.xml
+normalisation models/pynas/argos_check/L1C-flatsat/burnscar/app/model_input.json: clip 1.2, mean [0.1239, 0.1238, 0.1312, 0.1541, 0.2077, 0.2363, 0.2308], std [0.0383, 0.0489, 0.0649, 0.0664, 0.0762, 0.0859, 0.089]
+6 acquisitions with L1B and L1C: IMH03_20260813T122658, IMH03_20260824T122543, IMH04_20260716T122525, IMH04_20260727T122441, IMH06_20260718T122612, IMH08_20260815T122819
+
+==== IMH03_20260813T122658
+  U = d^2 / cos(zenith): 1.20446 from the L1B date and sun elevation (58.47 deg); in the L1C metadata 1.15129 (ratio 1.0462); the U of the L1C needs a sun elevation of 63.09 deg
+  L1B 4106 x 4096 px, converted in 2.8 s (2.8 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue -0.0/+0.0, green -0.0/+0.0, re1 -0.0/+0.0, re2 -0.1/-0.0, re3 +0.0/-0.1, nir +0.1/-0.1
+  placement: L1B row=line, correlation peak 0.183, 100% of the windows matched, residual 0.09 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.046 (0.990), green 1.047 (0.989), red 1.048 (0.993), re1 1.047 (0.984), re2 1.047 (0.968), re3 1.047 (0.973), nir 1.046 (0.985); with the U of the L1C: blue 1.000, green 1.001, red 1.001, re1 1.001, re2 1.001, re3 1.001, nir 1.000
+  L1B, U computed on board, native pixel: 99.08% of the pixels in the same class as from L1C; burn IoU 0.930, precision 0.970, recall 0.958 (L1C as reference); burnt area 228.6 ha (L1C 226.4 ha)
+  L1B, U of the L1C metadata, native pixel: 99.11% of the pixels in the same class as from L1C; burn IoU 0.931, precision 0.972, recall 0.957 (L1C as reference); burnt area 227.9 ha (L1C 226.4 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.04% of the pixels in the same class as from L1C; burn IoU 0.925, precision 0.950, recall 0.973 (L1C as reference); burnt area 237.1 ha (L1C 226.4 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt   228.6 ha (proper 228.6)
+    no sun term (U = 1)                    same class  99.46%   burn IoU 0.974   burnt   226.3 ha (proper 228.6)
+    one E_sun for all bands                same class  95.67%   burn IoU 0.767   burnt   274.9 ha (proper 228.6)
+    raw L1B values / 4094, no conversion   same class   0.74%   burn IoU 0.000   burnt     0.0 ha (proper 228.6)
+    all bands x 0.8                        same class  99.41%   burn IoU 0.970   burnt   226.1 ha (proper 228.6)
+    all bands x 0.9                        same class  99.63%   burn IoU 0.984   burnt   227.1 ha (proper 228.6)
+    all bands x 1.1                        same class  99.58%   burn IoU 0.987   burnt   229.3 ha (proper 228.6)
+    all bands x 1.2                        same class  99.21%   burn IoU 0.975   burnt   228.1 ha (proper 228.6)
+    NIR only x 0.9                         same class  99.69%   burn IoU 0.978   burnt   230.7 ha (proper 228.6)
+    NIR only x 1.1                         same class  99.71%   burn IoU 0.979   burnt   225.7 ha (proper 228.6)
+    red edge 2 px off                      same class  99.71%   burn IoU 0.969   burnt   231.8 ha (proper 228.6)
+    red edge 5 px off                      same class  99.42%   burn IoU 0.932   burnt   234.4 ha (proper 228.6)
+    red edge 10 px off                     same class  99.27%   burn IoU 0.904   burnt   232.8 ha (proper 228.6)
+    resolution 5.7 m                       same class  99.49%   burn IoU 0.974   burnt   229.8 ha (proper 228.6)
+    resolution 11.4 m                      same class  98.64%   burn IoU 0.908   burnt   218.6 ha (proper 228.6)
+    noise 1% reflectance                   same class  98.90%   burn IoU 0.899   burnt   216.4 ha (proper 228.6)
+    noise 3% reflectance                   same class  97.65%   burn IoU 0.047   burnt    13.7 ha (proper 228.6)
+    noise 1 x measured                     same class  99.96%   burn IoU 0.997   burnt   228.4 ha (proper 228.6)
+    noise 2 x measured                     same class  99.90%   burn IoU 0.993   burnt   227.9 ha (proper 228.6)
+    noise 4 x measured                     same class  99.73%   burn IoU 0.981   burnt   226.0 ha (proper 228.6)
+    noise 8 x measured                     same class  99.18%   burn IoU 0.930   burnt   221.6 ha (proper 228.6)
+    red edge not binned (noise x 2)        same class  99.95%   burn IoU 0.997   burnt   228.3 ha (proper 228.6)
+==== IMH03_20260824T122543
+  U = d^2 / cos(zenith): 1.23416 from the L1B date and sun elevation (55.92 deg); in the L1C metadata 1.17722 (ratio 1.0484); the U of the L1C needs a sun elevation of 60.26 deg
+  L1C stack against the training stack: 95.22% of the values identical, mean difference 0.05
+  map from L1C here against the flatsat map: 99.05% of the pixels alike
+  L1B 4106 x 4096 px, converted in 2.6 s (2.6 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue +0.0/-0.0, green +0.0/-0.0, re1 -0.0/+0.0, re2 +0.1/-0.2, re3 +0.1/-0.0, nir +0.2/-0.1
+  placement: L1B row=line, correlation peak 0.344, 100% of the windows matched, residual 0.13 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.048 (0.961), green 1.049 (0.958), red 1.049 (0.970), re1 1.048 (0.963), re2 1.048 (0.948), re3 1.048 (0.960), nir 1.048 (0.962); with the U of the L1C: blue 1.000, green 1.001, red 1.001, re1 0.999, re2 1.000, re3 1.000, nir 0.999
+  L1B, U computed on board, native pixel: 99.46% of the pixels in the same class as from L1C; burn IoU 0.783, precision 0.904, recall 0.854 (L1C as reference); burnt area 56.6 ha (L1C 60.8 ha)
+  L1B, U of the L1C metadata, native pixel: 99.51% of the pixels in the same class as from L1C; burn IoU 0.782, precision 0.910, recall 0.847 (L1C as reference); burnt area 55.8 ha (L1C 60.8 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.21% of the pixels in the same class as from L1C; burn IoU 0.747, precision 0.876, recall 0.835 (L1C as reference); burnt area 57.1 ha (L1C 60.8 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt    56.6 ha (proper 56.6)
+    no sun term (U = 1)                    same class  99.76%   burn IoU 0.928   burnt    53.7 ha (proper 56.6)
+    one E_sun for all bands                same class  97.74%   burn IoU 0.361   burnt   141.4 ha (proper 56.6)
+    raw L1B values / 4094, no conversion   same class   3.34%   burn IoU 0.000   burnt     0.0 ha (proper 56.6)
+    all bands x 0.8                        same class  99.76%   burn IoU 0.924   burnt    53.6 ha (proper 56.6)
+    all bands x 0.9                        same class  99.84%   burn IoU 0.961   burnt    55.0 ha (proper 56.6)
+    all bands x 1.1                        same class  99.76%   burn IoU 0.954   burnt    57.5 ha (proper 56.6)
+    all bands x 1.2                        same class  99.55%   burn IoU 0.929   burnt    57.5 ha (proper 56.6)
+    NIR only x 0.9                         same class  99.85%   burn IoU 0.967   burnt    56.6 ha (proper 56.6)
+    NIR only x 1.1                         same class  99.78%   burn IoU 0.941   burnt    53.8 ha (proper 56.6)
+    red edge 2 px off                      same class  99.89%   burn IoU 0.950   burnt    56.6 ha (proper 56.6)
+    red edge 5 px off                      same class  99.74%   burn IoU 0.885   burnt    54.2 ha (proper 56.6)
+    red edge 10 px off                     same class  99.63%   burn IoU 0.777   burnt    47.7 ha (proper 56.6)
+    resolution 5.7 m                       same class  99.64%   burn IoU 0.895   burnt    51.1 ha (proper 56.6)
+    resolution 11.4 m                      same class  99.14%   burn IoU 0.662   burnt    38.7 ha (proper 56.6)
+    noise 1% reflectance                   same class  99.28%   burn IoU 0.776   burnt    67.3 ha (proper 56.6)
+    noise 3% reflectance                   same class  99.19%   burn IoU 0.050   burnt     6.4 ha (proper 56.6)
+    noise 1 x measured                     same class  99.97%   burn IoU 0.990   burnt    56.4 ha (proper 56.6)
+    noise 2 x measured                     same class  99.92%   burn IoU 0.974   burnt    57.6 ha (proper 56.6)/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+
+    noise 4 x measured                     same class  99.79%   burn IoU 0.938   burnt    58.3 ha (proper 56.6)
+    noise 8 x measured                     same class  99.51%   burn IoU 0.849   burnt    62.1 ha (proper 56.6)
+    red edge not binned (noise x 2)        same class  99.97%   burn IoU 0.991   burnt    56.8 ha (proper 56.6)
+==== IMH04_20260716T122525
+  U = d^2 / cos(zenith): 1.14753 from the L1B date and sun elevation (64.20 deg); in the L1C metadata 1.10973 (ratio 1.0341); the U of the L1C needs a sun elevation of 68.59 deg
+  L1B 4106 x 4096 px, converted in 3.2 s (3.2 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue +0.0/+0.0, green +0.0/+0.0, re1 +0.0/+0.0, re2 -0.2/+0.2, re3 +0.7/-0.9, nir +0.4/-0.5
+  placement: L1B row=line, correlation peak 0.287, 100% of the windows matched, residual 0.64 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.035 (0.919), green 1.035 (0.909), red 1.035 (0.929), re1 1.035 (0.942), re2 1.032 (0.870), re3 1.033 (0.891), nir 1.033 (0.871); with the U of the L1C: blue 1.001, green 1.001, red 1.001, re1 1.001, re2 0.999, re3 0.999, nir 0.999
+  L1B, U computed on board, native pixel: 99.64% of the pixels in the same class as from L1C; burn IoU 0.760, precision 0.863, recall 0.865 (L1C as reference); burnt area 4.3 ha (L1C 4.4 ha)
+  L1B, U of the L1C metadata, native pixel: 99.69% of the pixels in the same class as from L1C; burn IoU 0.796, precision 0.905, recall 0.869 (L1C as reference); burnt area 4.1 ha (L1C 4.4 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.49% of the pixels in the same class as from L1C; burn IoU 0.774, precision 0.828, recall 0.922 (L1C as reference); burnt area 4.8 ha (L1C 4.4 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt     4.3 ha (proper 4.3)
+    no sun term (U = 1)                    same class  99.81%   burn IoU 0.805   burnt     4.1 ha (proper 4.3)
+    one E_sun for all bands                same class  99.00%   burn IoU 0.222   burnt    16.1 ha (proper 4.3)
+    raw L1B values / 4094, no conversion   same class   1.56%   burn IoU 0.000   burnt     0.0 ha (proper 4.3)
+    all bands x 0.8                        same class  99.75%   burn IoU 0.784   burnt     4.2 ha (proper 4.3)
+    all bands x 0.9                        same class  99.84%   burn IoU 0.821   burnt     4.1 ha (proper 4.3)
+    all bands x 1.1                        same class  99.79%   burn IoU 0.835   burnt     4.5 ha (proper 4.3)
+    all bands x 1.2                        same class  99.59%   burn IoU 0.787   burnt     4.1 ha (proper 4.3)
+    NIR only x 0.9                         same class  99.87%   burn IoU 0.815   burnt     4.1 ha (proper 4.3)
+    NIR only x 1.1                         same class  99.81%   burn IoU 0.734   burnt     5.4 ha (proper 4.3)
+    red edge 2 px off                      same class  99.91%   burn IoU 0.812   burnt     4.8 ha (proper 4.3)
+    red edge 5 px off                      same class  99.78%   burn IoU 0.748   burnt     4.2 ha (proper 4.3)
+    red edge 10 px off                     same class  99.71%   burn IoU 0.647   burnt     3.7 ha (proper 4.3)
+    resolution 5.7 m                       same class  99.59%   burn IoU 0.731   burnt     4.1 ha (proper 4.3)
+    resolution 11.4 m                      same class  99.04%   burn IoU 0.523   burnt     3.6 ha (proper 4.3)
+    noise 1% reflectance                   same class  99.68%   burn IoU 0.618   burnt     4.3 ha (proper 4.3)
+    noise 3% reflectance                   same class  99.63%   burn IoU 0.000   burnt     0.0 ha (proper 4.3)
+    noise 1 x measured                     same class  99.98%   burn IoU 0.925   burnt     4.5 ha (proper 4.3)
+    noise 2 x measured                     same class  99.95%   burn IoU 0.908   burnt     4.6 ha (proper 4.3)
+    noise 4 x measured                     same class  99.89%   burn IoU 0.749   burnt     5.1 ha (proper 4.3)
+    noise 8 x measured                     same class  99.72%   burn IoU 0.666   burnt     5.0 ha (proper 4.3)
+    red edge not binned (noise x 2)        same class  99.98%   burn IoU 0.888   burnt     4.7 ha (proper 4.3)
+==== IMH04_20260727T122441
+  U = d^2 / cos(zenith): 1.15444 from the L1B date and sun elevation (63.31 deg); in the L1C metadata 1.11023 (ratio 1.0398); the U of the L1C needs a sun elevation of 68.29 deg
+  L1B 4106 x 4096 px, converted in 2.6 s (2.6 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue +0.0/+0.0, green +0.0/-0.0, re1 +0.0/-0.0, re2 +0.1/-0.1, re3 +0.0/-0.1, nir -0.1/-0.0
+  placement: L1B row=line, correlation peak 0.217, 100% of the windows matched, residual 0.27 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.039 (0.957), green 1.042 (0.950), red 1.039 (0.967), re1 1.039 (0.955), re2 1.040 (0.905), re3 1.040 (0.924), nir 1.039 (0.920); with the U of the L1C: blue 0.999, green 1.002, red 0.999, re1 0.999, re2 1.000, re3 1.000, nir 0.999
+  L1B, U computed on board, native pixel: 99.98% of the pixels in the same class as from L1C; burn IoU 0.000, precision nan, recall 0.000 (L1C as reference); burnt area 0.0 ha (L1C 0.5 ha)
+  L1B, U of the L1C metadata, native pixel: 99.98% of the pixels in the same class as from L1C; burn IoU 0.000, precision nan, recall 0.000 (L1C as reference); burnt area 0.0 ha (L1C 0.5 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.96% of the pixels in the same class as from L1C; burn IoU 0.000, precision 0.000, recall 0.000 (L1C as reference); burnt area 0.8 ha (L1C 0.5 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    no sun term (U = 1)                    same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    one E_sun for all bands                same class  99.39%   burn IoU 0.000   burnt     1.2 ha (proper 0.0)
+    raw L1B values / 4094, no conversion   same class   5.93%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    all bands x 0.8                        same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    all bands x 0.9                        same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    all bands x 1.1                        same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    all bands x 1.2                        same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    NIR only x 0.9                         same class  99.99%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    NIR only x 1.1                         same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    red edge 2 px off                      same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    red edge 5 px off                      same class  99.99%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    red edge 10 px off                     same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    resolution 5.7 m                       same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    resolution 11.4 m                      same class  99.83%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    noise 1% reflectance                   same class  99.92%   burn IoU 0.000   burnt     0.3 ha (proper 0.0)
+    noise 3% reflectance                   same class  99.96%   burn IoU 0.000   burnt     0.1 ha (proper 0.0)
+    noise 1 x measured                     same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    noise 2 x measured                     same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    noise 4 x measured                     same class  99.99%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+    noise 8 x measured                     same class  99.94%   burn IoU 0.000   burnt     0.7 ha (proper 0.0)
+    red edge not binned (noise x 2)        same class 100.00%   burn IoU nan   burnt     0.0 ha (proper 0.0)
+==== IMH06_20260718T122612
+  U = d^2 / cos(zenith): 1.14177 from the L1B date and sun elevation (64.78 deg); in the L1C metadata 1.10295 (ratio 1.0352); the U of the L1C needs a sun elevation of 69.48 deg/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+/root/projects/iride_onboard-burnscar-mapper/.venv/lib/python3.12/site-packages/rasterio/__init__.py:356: NotGeoreferencedWarning: Dataset has no geotransform, gcps, or rpcs. The identity matrix will be returned.
+  dataset = DatasetReader(path, driver=driver, sharing=sharing, **kwargs)
+
+  L1B 4106 x 4096 px, converted in 2.6 s (2.6 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue +0.0/+0.0, green -0.0/+0.0, re1 -0.0/+0.0, re2 -0.0/-0.1, re3 +0.0/+0.0, nir -0.1/-0.1
+  placement: L1B row=line, correlation peak 0.323, 100% of the windows matched, residual 0.03 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.037 (0.969), green 1.037 (0.983), red 1.034 (0.984), re1 1.033 (0.991), re2 1.034 (0.994), re3 1.035 (0.993), nir 1.035 (0.994); with the U of the L1C: blue 1.001, green 1.002, red 0.999, re1 0.998, re2 0.999, re3 1.000, nir 1.000
+  L1B, U computed on board, native pixel: 99.64% of the pixels in the same class as from L1C; burn IoU 0.667, precision 0.801, recall 0.799 (L1C as reference); burnt area 6.6 ha (L1C 6.6 ha)
+  L1B, U of the L1C metadata, native pixel: 99.65% of the pixels in the same class as from L1C; burn IoU 0.666, precision 0.800, recall 0.798 (L1C as reference); burnt area 6.6 ha (L1C 6.6 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.56% of the pixels in the same class as from L1C; burn IoU 0.676, precision 0.788, recall 0.826 (L1C as reference); burnt area 6.9 ha (L1C 6.6 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt     6.6 ha (proper 6.6)
+    no sun term (U = 1)                    same class  99.88%   burn IoU 0.899   burnt     6.7 ha (proper 6.6)
+    one E_sun for all bands                same class  97.94%   burn IoU 0.141   burnt     8.3 ha (proper 6.6)
+    raw L1B values / 4094, no conversion   same class  58.22%   burn IoU 0.000   burnt     0.0 ha (proper 6.6)
+    all bands x 0.8                        same class  99.82%   burn IoU 0.863   burnt     6.6 ha (proper 6.6)
+    all bands x 0.9                        same class  99.90%   burn IoU 0.912   burnt     6.7 ha (proper 6.6)
+    all bands x 1.1                        same class  99.90%   burn IoU 0.923   burnt     6.8 ha (proper 6.6)
+    all bands x 1.2                        same class  98.16%   burn IoU 0.889   burnt     7.0 ha (proper 6.6)
+    NIR only x 0.9                         same class  99.92%   burn IoU 0.909   burnt     6.6 ha (proper 6.6)
+    NIR only x 1.1                         same class  99.93%   burn IoU 0.957   burnt     6.5 ha (proper 6.6)
+    red edge 2 px off                      same class  99.94%   burn IoU 0.919   burnt     6.5 ha (proper 6.6)
+    red edge 5 px off                      same class  99.85%   burn IoU 0.796   burnt     5.6 ha (proper 6.6)
+    red edge 10 px off                     same class  99.76%   burn IoU 0.626   burnt     4.6 ha (proper 6.6)
+    resolution 5.7 m                       same class  99.86%   burn IoU 0.748   burnt     5.0 ha (proper 6.6)
+    resolution 11.4 m                      same class  99.57%   burn IoU 0.249   burnt     1.8 ha (proper 6.6)
+    noise 1% reflectance                   same class  99.66%   burn IoU 0.583   burnt    10.5 ha (proper 6.6)
+    noise 3% reflectance                   same class  93.84%   burn IoU 0.159   burnt     1.1 ha (proper 6.6)
+    noise 1 x measured                     same class  99.97%   burn IoU 0.864   burnt     5.7 ha (proper 6.6)
+    noise 2 x measured                     same class  99.94%   burn IoU 0.870   burnt     5.8 ha (proper 6.6)
+    noise 4 x measured                     same class  99.89%   burn IoU 0.927   burnt     6.9 ha (proper 6.6)
+    noise 8 x measured                     same class  99.75%   burn IoU 0.717   burnt     8.9 ha (proper 6.6)
+    red edge not binned (noise x 2)        same class  99.97%   burn IoU 0.866   burnt     5.8 ha (proper 6.6)
+==== IMH08_20260815T122819
+  U = d^2 / cos(zenith): 1.20104 from the L1B date and sun elevation (58.67 deg); in the L1C metadata 1.14749 (ratio 1.0467); the U of the L1C needs a sun elevation of 63.38 deg
+  L1B 4106 x 4096 px, converted in 2.5 s (2.5 s per 4096 x 4096 chip); bands left against red after the conversion (rows/cols): blue -0.0/+0.1, green -0.0/+0.0, re1 -0.1/+0.0, re2 +0.4/-0.8, re3 +83.9/-74.1, nir +1.1/-1.1
+  placement: L1B row=line, correlation peak 0.250, 100% of the windows matched, residual 0.02 px
+  reflectance L1B / L1C, median ratio (R2), with U computed: blue 1.048 (0.982), green 1.050 (0.990), red 1.048 (0.990), re1 1.054 (0.994), re2 1.053 (0.996), re3 1.049 (0.996), nir 1.059 (0.997); with the U of the L1C: blue 1.001, green 1.004, red 1.001, re1 1.008, re2 1.006, re3 1.002, nir 1.012
+  L1B, U computed on board, native pixel: 99.85% of the pixels in the same class as from L1C; burn IoU 0.778, precision 0.871, recall 0.880 (L1C as reference); burnt area 11.6 ha (L1C 11.5 ha)
+  L1B, U of the L1C metadata, native pixel: 99.85% of the pixels in the same class as from L1C; burn IoU 0.787, precision 0.885, recall 0.877 (L1C as reference); burnt area 11.3 ha (L1C 11.5 ha)
+  L1B, U computed on board, resampled to 2.5 m: 99.84% of the pixels in the same class as from L1C; burn IoU 0.780, precision 0.899, recall 0.855 (L1C as reference); burnt area 10.9 ha (L1C 11.5 ha)
+  stress test (against the map of the properly converted L1B, on the L1B grid):
+    proper conversion                      same class 100.00%   burn IoU 1.000   burnt    11.6 ha (proper 11.6)
+    no sun term (U = 1)                    same class  99.93%   burn IoU 0.919   burnt    11.5 ha (proper 11.6)
+    one E_sun for all bands                same class  96.83%   burn IoU 0.315   burnt     3.9 ha (proper 11.6)
+    raw L1B values / 4094, no conversion   same class  96.54%   burn IoU 0.000   burnt     0.0 ha (proper 11.6)
+    all bands x 0.8                        same class  99.92%   burn IoU 0.907   burnt    11.6 ha (proper 11.6)
+    all bands x 0.9                        same class  99.96%   burn IoU 0.941   burnt    11.4 ha (proper 11.6)
+    all bands x 1.1                        same class  99.95%   burn IoU 0.902   burnt    12.1 ha (proper 11.6)
+    all bands x 1.2                        same class  99.85%   burn IoU 0.846   burnt    12.5 ha (proper 11.6)
+    NIR only x 0.9                         same class  99.95%   burn IoU 0.947   burnt    11.3 ha (proper 11.6)
+    NIR only x 1.1                         same class  99.94%   burn IoU 0.939   burnt    11.9 ha (proper 11.6)
+    red edge 2 px off                      same class  99.96%   burn IoU 0.936   burnt    11.9 ha (proper 11.6)
+    red edge 5 px off                      same class  99.92%   burn IoU 0.886   burnt    12.0 ha (proper 11.6)
+    red edge 10 px off                     same class  99.85%   burn IoU 0.742   burnt    11.0 ha (proper 11.6)
+    resolution 5.7 m                       same class  99.92%   burn IoU 0.906   burnt    10.7 ha (proper 11.6)
+    resolution 11.4 m                      same class  99.72%   burn IoU 0.703   burnt     9.8 ha (proper 11.6)
+    noise 1% reflectance                   same class  99.77%   burn IoU 0.424   burnt    26.4 ha (proper 11.6)
+    noise 3% reflectance                   same class  99.78%   burn IoU 0.378   burnt     9.2 ha (proper 11.6)
+    noise 1 x measured                     same class  99.99%   burn IoU 0.985   burnt    11.6 ha (proper 11.6)
+    noise 2 x measured                     same class  99.98%   burn IoU 0.962   burnt    12.0 ha (proper 11.6)
+    noise 4 x measured                     same class  99.96%   burn IoU 0.879   burnt    12.8 ha (proper 11.6)
+    noise 8 x measured                     same class  99.88%   burn IoU 0.653   burnt    17.0 ha (proper 11.6)
+    red edge not binned (noise x 2)        same class  99.99%   burn IoU 0.983   burnt    11.4 ha (proper 11.6)
+
+L1B against L1C, the three variants, all acquisitions together (L1C as reference):
+variant                   u_calc    u_l1c  u_calc_2p5m
+pooled_burn_iou            0.884    0.886        0.872
+pooled_burn_f1             0.939    0.939        0.932
+pooled_burn_precision      0.948    0.952        0.927
+pooled_burn_recall         0.929    0.927        0.937
+min_burn_iou               0.000    0.000        0.000
+max_burn_iou               0.930    0.931        0.925
+mean_same_class            0.996    0.996        0.995
+burn_ha_l1b_on_l1c_grid  302.955  301.038      312.731
+burn_ha_l1c              310.135  310.135      310.135
+
+scene                           IMH03_20260813T122658  IMH03_20260824T122543  IMH04_20260716T122525  IMH04_20260727T122441  IMH06_20260718T122612  IMH08_20260815T122819
+u_calc_over_l1c                                 1.046                  1.048                  1.034                  1.040                  1.035                  1.047
+sun_elevation_l1c                              58.512                 55.968                 64.243                 63.356                 64.824                 58.710
+sun_elevation_implied_by_u_l1c                 63.086                 60.265                 68.594                 68.286                 69.478                 63.381
+geometry_residual_px                            0.090                  0.131                  0.644                  0.265                  0.033                  0.023
+refl_ratio_red                                  1.048                  1.049                  1.035                  1.039                  1.034                  1.048
+refl_r2_red                                     0.993                  0.970                  0.929                  0.967                  0.984                  0.990
+refl_ratio_nir                                  1.046                  1.048                  1.033                  1.039                  1.035                  1.059
+refl_r2_nir                                     0.985                  0.962                  0.871                  0.920                  0.994                  0.997
+l1c_burn_ha                                   226.394                 60.804                  4.354                  0.472                  6.610                 11.500
+l1b_u_calc_burn_ha                            228.583                 56.557                  4.318                  0.000                  6.602                 11.551
+l1b_u_l1c_burn_ha                             227.857                 55.755                  4.134                  0.000                  6.612                 11.331
+l1b_u_calc_same_class                           0.991                  0.995                  0.996                  1.000                  0.996                  0.998
+l1b_u_l1c_same_class                            0.991                  0.995                  0.997                  1.000                  0.996                  0.998
+l1b_u_calc_burn_iou                             0.930                  0.783                  0.760                  0.000                  0.667                  0.778
+l1b_u_l1c_burn_iou                              0.931                  0.782                  0.796                  0.000                  0.666                  0.787
+l1b_u_calc_2p5m_burn_iou                        0.925                  0.747                  0.774                  0.000                  0.676                  0.780
+l1b_u_calc_2p5m_burn_ha                       237.111                 57.086                  4.825                  0.782                  6.936                 10.891
+convert_s_per_4096_chip                         2.753                  2.570                  3.156                  2.633                  2.564                  2.474
+
+results: results/paper_prep2/l1b_augmented/summary.csv (everything per acquisition), coefficients.json (gains, offsets, E_sun), *_l1b_vs_l1c.png (panels), *_map_from_*.tif
+
+stress test, all acquisitions together:
+               group                              variant  burn_iou  same_class  burn_ha  burn_ha_proper  burn_area_ratio
+            baseline                    proper conversion     1.000       1.000  307.612         307.612            1.000
+       skipped steps                  no sun term (U = 1)     0.959       0.998  302.408         307.612            0.983
+       skipped steps              one E_sun for all bands     0.591       0.978  445.817         307.612            1.449
+       skipped steps raw L1B values / 4094, no conversion     0.000       0.277    0.000         307.612            0.000
+   radiometric error                      all bands x 0.8     0.954       0.998  302.087         307.612            0.982
+   radiometric error                      all bands x 0.9     0.974       0.999  304.329         307.612            0.989
+   radiometric error                      all bands x 1.1     0.973       0.998  310.237         307.612            1.009
+   radiometric error                      all bands x 1.2     0.956       0.994  309.192         307.612            1.005
+   radiometric error                       NIR only x 0.9     0.971       0.999  309.259         307.612            1.005
+   radiometric error                       NIR only x 1.1     0.965       0.999  303.276         307.612            0.986
+      band alignment                    red edge 2 px off     0.961       0.999  311.614         307.612            1.013
+      band alignment                    red edge 5 px off     0.916       0.998  310.444         307.612            1.009
+      band alignment                   red edge 10 px off     0.864       0.997  299.676         307.612            0.974
+resolution and noise                     resolution 5.7 m     0.948       0.997  300.641         307.612            0.977
+resolution and noise                    resolution 11.4 m     0.835       0.993  272.527         307.612            0.886
+resolution and noise                 noise 1% reflectance     0.822       0.995  325.067         307.612            1.057
+resolution and noise                 noise 3% reflectance     0.065       0.983   30.434         307.612            0.099
+    noise (measured)                   noise 1 x measured     0.991       1.000  306.676         307.612            0.997
+    noise (measured)                   noise 2 x measured     0.984       0.999  307.904         307.612            1.001
+    noise (measured)                   noise 4 x measured     0.963       0.999  309.083         307.612            1.005
+    noise (measured)                   noise 8 x measured     0.887       0.997  315.219         307.612            1.025
+    noise (measured)      red edge not binned (noise x 2)     0.991       1.000  306.976         307.612            0.998
+01:32:08 L1B stress test, burn IoU against the properly converted L1B (pooled / worst acquisition):
+                                                          pooled_burn_iou            worst          
+network                                                             flown augmented  flown augmented
+group                variant                                                                        
+baseline             proper conversion                              1.000     1.000  1.000     1.000
+skipped steps        no sun term (U = 1)                            0.904     0.959  0.790     0.805
+                     one E_sun for all bands                        0.427     0.591  0.060     0.000
+                     raw L1B values / 4094, no conversion           0.000     0.000  0.000     0.000
+radiometric error    all bands x 0.8                                0.875     0.954  0.640     0.784
+                     all bands x 0.9                                0.941     0.974  0.839     0.821
+                     all bands x 1.1                                0.949     0.973  0.687     0.835
+                     all bands x 1.2                                0.908     0.956  0.275     0.787
+                     NIR only x 0.9                                 0.913     0.971  0.651     0.815
+                     NIR only x 1.1                                 0.894     0.965  0.592     0.734
+band alignment       red edge 2 px off                              0.889     0.961  0.707     0.812
+                     red edge 5 px off                              0.791     0.916  0.572     0.748
+                     red edge 10 px off                             0.708     0.864  0.158     0.626
+resolution and noise resolution 5.7 m                               0.820     0.948  0.492     0.731
+                     resolution 11.4 m                              0.552     0.835  0.099     0.249
+                     noise 1% reflectance                           0.733     0.822  0.155     0.000
+                     noise 3% reflectance                           0.066     0.065  0.000     0.000
+noise (measured)     noise 1 x measured                             0.984     0.991  0.928     0.864
+                     noise 2 x measured                             0.968     0.984  0.892     0.870
+                     noise 4 x measured                             0.906     0.963  0.772     0.749
+                     noise 8 x measured                             0.793     0.887  0.119     0.000
+                     red edge not binned (noise x 2)                0.981     0.991  0.941     0.866
+01:32:08 ======== l1b done in 56.5 min
+01:32:08 ======== summary
+01:32:08 written results/paper_prep2/summary.md
+01:32:08 ======== summary done in 0.0 min
+01:32:08 all done in 2.2 h; results/paper_prep2/summary.md
+158     0.626
+resolution and noise resolution 5.7 m                               0.820     0.948  0.492     0.731
+                     resolution 11.4 m                              0.552     0.835  0.099     0.249
+                     noise 1% reflectance                           0.733     0.822  0.155     0.000
+                     noise 3% reflectance                           0.066     0.065  0.000     0.000
+noise (measured)     noise 1 x measured                             0.984     0.991  0.928     0.864
+                     noise 2 x measured                             0.968     0.984  0.892     0.870
+                     noise 4 x measured                             0.906     0.963  0.772     0.749
+                     noise 8 x measured                             0.793     0.887  0.119     0.000
+                     red edge not binned (noise x 2)                0.981     0.991  0.941     0.866
+01:31:41 ======== l1b done in 56.1 min
+01:31:41 ======== summary
+01:31:41 written results/paper_prep2/summary.md
+01:31:41 ======== summary done in 0.0 min
+01:31:41 all done in 2.2 h; results/paper_prep2/summary.md
