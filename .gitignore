@@ -64,3 +64,9 @@ notebooks/14_flatsat_results.ipynb
 results/serco_compare/
 results/deck_figures*
 results/paper_prep/
+results/
+data/heo/
+data/pool_v2/
+data/new_test_serco/
+data/tresult_test_serco/
+data/s408_v0/
