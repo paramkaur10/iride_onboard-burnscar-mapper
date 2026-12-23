@@ -1,0 +1,131 @@
+{
+ "package": "L1B-onboard",
+ "classes": [
+  "clear",
+  "fresh",
+  "old",
+  "cloud",
+  "shadow",
+  "water"
+ ],
+ "layouts": [
+  "chips"
+ ],
+ "chip_bands": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "nodata": 0,
+ "scale": 1,
+ "clip": 1.2,
+ "mean": [
+  0.12387000024318695,
+  0.12377999722957611,
+  0.13123999536037445,
+  0.1541299968957901,
+  0.20765000581741333,
+  0.23632000386714935,
+  0.2308100014925003
+ ],
+ "std": [
+  0.03830999881029129,
+  0.048900000751018524,
+  0.06486999988555908,
+  0.06641999632120132,
+  0.07621999830007553,
+  0.08594000339508057,
+  0.08895999938249588
+ ],
+ "gain": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offset": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "radiance": {
+  "gain": [
+   0.053476,
+   0.053476,
+   0.053476,
+   0.053476,
+   0.053476,
+   0.053476,
+   0.053476
+  ],
+  "offset": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "esun": [
+   2081.0,
+   1815.0,
+   1555.0,
+   1424.0,
+   1286.0,
+   1181.0,
+   1027.0
+  ],
+  "dn_offset": 0.0,
+  "u_default": 1.15,
+  "note": "PROVISIONAL: on-board L1B values (Loom v1) are TOA radiance x a scale; radiance = gain * (value - dn_offset) + offset (W m-2 sr-1 um-1). Scale 18.7 in every band, measured on IMH01 chip-10 against Sentinel-2 (red edge and NIR); it gives plausible spectra on IMH01 and IMH08 but is not confirmed per band. A calibration.json in the app folder, next to the chips or with --calibration overrides it (entries by satellite, e.g. \"IMH03\", or by satellite and start time; \"provisional\": false once confirmed).",
+  "provisional": true
+ },
+ "register": {
+  "enabled": true,
+  "reference": 2,
+  "window": 384,
+  "grid": 3,
+  "strips": 12,
+  "chained": true,
+  "min_peak": 0.03,
+  "max_shift": 96,
+  "max_spread": 2.0,
+  "profile_above": 0.5
+ },
+ "maps_valid": false,
+ "conversion": "Loom v1 chips: bands registered on board in 12 strips of rows, each against red or its spectral neighbour (whole pixels, row by row where the offset changes along the chip); reflectance = pi * U * radiance / E_sun per band, radiance = value / 18.7 (PROVISIONAL scale), U from the time in the product name and the sun at the chip centre; maps_valid per image only with a confirmed calibration and a passed spectral check",
+ "report": true,
+ "spectral_check": {
+  "min_veg_px": 300,
+  "re2_re1": [
+   1.2,
+   3.0
+  ],
+  "re3_re2": [
+   0.95,
+   1.6
+  ],
+  "nir_re3": [
+   0.7,
+   1.3
+  ],
+  "note": "over vegetation; eleven good ground products 2025-2026: re2/re1 1.63-2.31, re3/re2 1.15-1.29, NIR/re3 0.85-1.00; two with wrong red-edge gains: re3/re2 0.30, NIR/re3 2.9-3.5"
+ },
+ "norm": "joint_p10_p90_otsu",
+ "norm_p_lo": 10.0,
+ "norm_p_hi": 90.0,
+ "norm_z_clip": 5.0,
+ "otsu_eta_thresh": 0.75
+}

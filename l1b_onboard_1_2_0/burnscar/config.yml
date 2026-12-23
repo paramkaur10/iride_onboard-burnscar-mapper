@@ -1,0 +1,21 @@
+###################################################################
+# Author:      Parampuneet Thind <parampuneet.thind@uniroma1.it>
+# Company:     Sapienza University of Rome
+# App Name:    Burn-scar mapper (PyNAS)
+# Created:     2026-10-15
+# Modified:    2026-12-10
+# Version:     1.2.0
+###################################################################
+
+# This file contains the default values of the ARGs passed in the "command"
+# within the "docker-compose.yml" file.
+# ARG1 to ARG4 cannot be removed, while additional ARGs can be added
+# Find info on how ARGs are used in the "docker-compose.yml".
+
+services:
+  base_img_large:
+    default_args:
+      ARG1: burnscar             # id of the inference run (max 8 char)
+      ARG2: 1                    # device: 0 CPU, 1 Myriad X
+      ARG3: burnscar_pynas_r2f4  # the model: /models/<ARG3>.xml
+      ARG4: data_sample          # the folder with the images to process

@@ -1,0 +1,45 @@
+###################################################################
+# Author:      Parampuneet Thind <parampuneet.thind@uniroma1.it>
+# Company:     Sapienza University of Rome
+# App Name:    Burn-scar mapper (PyNAS)
+# Created:     2026-10-15
+# Modified:    2026-12-10
+# Version:     1.2.0
+###################################################################
+
+# This file defines how to run your App using Docker.
+# It specifies the services, environment settings, volumes, and network configurations
+# needed to launch the app in a consistent and reproducible containerized environment.
+# Default values for ARGs in "command" are set in the "config.yml" file.
+# You may add additional ARGs if needed, but the order of ARG1 to ARG4 must be preserved exactly as shown.
+#
+# WARNING: You shall change only the content of the "command:" and "environment:" sections, according to
+# your scripts and arguments.
+
+services:
+  base_img_large:
+      cap_add:
+        - ALL
+      command: >
+        python3 /app/burnscar_app.py
+        --run_id ${ARG1}
+        --device ${ARG2}
+        --model /models/${ARG3}.xml
+        --img-dir /data/${ARG4}
+        --output-dir /output
+      deploy:
+        replicas: 1
+      image: base_img_large
+      network_mode: host
+      privileged: true
+      user: root
+      working_dir: /app
+      volumes:
+        - /dev:/dev
+        - /home/spacecloud/payload_data:/data
+        - /home/spacecloud/argos/models:/models
+      environment:
+        - ARG1
+        - ARG2
+        - ARG3
+        - ARG4

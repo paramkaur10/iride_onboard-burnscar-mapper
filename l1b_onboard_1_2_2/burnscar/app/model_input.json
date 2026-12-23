@@ -1,0 +1,109 @@
+{
+ "package": "L1B-onboard",
+ "classes": [
+  "clear",
+  "fresh",
+  "old",
+  "cloud",
+  "shadow",
+  "water"
+ ],
+ "layouts": [
+  "chips"
+ ],
+ "chip_bands": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "nodata": 0,
+ "scale": 1,
+ "clip": 1.2,
+ "mean": [
+  0.12387000024318695,
+  0.12377999722957611,
+  0.13123999536037445,
+  0.1541299968957901,
+  0.20765000581741333,
+  0.23632000386714935,
+  0.2308100014925003
+ ],
+ "std": [
+  0.03830999881029129,
+  0.048900000751018524,
+  0.06486999988555908,
+  0.06641999632120132,
+  0.07621999830007553,
+  0.08594000339508057,
+  0.08895999938249588
+ ],
+ "gain": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "offset": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "radiance": {
+  "gain": [
+   0.043923,
+   0.060213,
+   0.060524,
+   0.120988,
+   0.129831,
+   0.111796,
+   0.035733
+  ],
+  "offset": [
+   0.0,
+   0.0,
+   2.6293,
+   15.584,
+   6.5482,
+   0.0,
+   0.0
+  ],
+  "esun": [
+   2081.0,
+   1815.0,
+   1555.0,
+   1424.0,
+   1286.0,
+   1181.0,
+   1027.0
+  ],
+  "dn_offset": 1.0,
+  "u_default": 1.15,
+  "note": "PROVISIONAL: median gain and offset of six ground L1B products (2026), radiance = gain * (value - dn_offset) + offset (W m-2 sr-1 um-1); the scale of the Loom v1 values is not known yet. A calibration.json next to the chips (or --calibration) overrides gain, offset, esun, dn_offset, u or sun_elevation."
+ },
+ "register": {
+  "enabled": true,
+  "reference": 2,
+  "window": 384,
+  "grid": 3,
+  "strips": 12,
+  "chained": true,
+  "min_peak": 0.03,
+  "max_shift": 96,
+  "max_spread": 2.0,
+  "profile_above": 0.5
+ },
+ "maps_valid": false,
+ "conversion": "Loom v1 chips: bands registered on board in 12 strips of rows, each against red or its spectral neighbour (whole pixels, row by row where the offset changes along the chip); reflectance = pi * U * (gain * (value - 1) + offset) / E_sun per band, U from the time in the product name and the sun at the chip centre; gain and offset PROVISIONAL until Argotec gives the Loom v1 radiance scale (maps_valid false unless a calibration.json is supplied)",
+ "report": true
+}

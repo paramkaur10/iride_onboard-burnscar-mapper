@@ -70,3 +70,7 @@ data/pool_v2/
 data/new_test_serco/
 data/tresult_test_serco/
 data/s408_v0/
+
+*.zip
+data/s408_v0/
+review/
